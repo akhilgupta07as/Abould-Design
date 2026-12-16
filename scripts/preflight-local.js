@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// One-command local pre-flight: validates screens.json, exports CSS/Tailwind/TS/Flutter tokens,
+// and generates a local interactive HTML preview (0 Figma MCP calls).
+// Usage: node scripts/preflight-local.js --in screens.json --out plans/<project>
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { lintSpec } = require('./lint-spec.js');
+const { exportTokenFiles } = require('./export-tokens.js');
+const { renderHtmlPreview } = require('./export-html.js');
+
+function runLocalPreflight(inPath, outDir) {
+  const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
+  const lint = lintSpec(spec);
+  if (!lint.pass) {
+    return { ok: false, lint, files: [] };
+  }
+  fs.mkdirSync(outDir, { recursive: true });
+  const tok = exportTokenFiles(spec.theme || {}, outDir);
+  const previewPath = path.join(outDir, 'preview.html');
+  fs.writeFileSync(previewPath, renderHtmlPreview(spec));
+  return {
+    ok: true,
+    lint,
+    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath]
+  };
+}
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const get = flag => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : null; };
+  const inPath = get('--in');
+  const outDir = get('--out') || '.';
+  if (!inPath) {
+    console.error('Usage: node scripts/preflight-local.js --in screens.json --out plans/<project>');
+    process.exit(1);
+  }
+  const res = runLocalPreflight(inPath, outDir);
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(res.ok ? 0 : 1);
+}
+
+module.exports = { runLocalPreflight };

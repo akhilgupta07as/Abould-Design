@@ -56,6 +56,14 @@ function checkState(statePath, writeBack = true) {
     if (streak < cfg.minStreak) missing.push(`${k} judge has not passed ${cfg.minStreak} round(s) in a row`);
   }
   const avg = Number((j.visual && j.visual.average) || 0);
+  if (avg > 0) {
+    const hist = Array.isArray(st.scoreHistory) ? st.scoreHistory : (st.scoreHistory = []);
+    const round = st.reviewRounds || hist.length + 1;
+    if (!hist.some(h => h.round === round)) hist.push({ round, average: avg });
+    if (hist.length >= 2 && avg < hist[hist.length - 2].average - 0.15) {
+      missing.push(`visual score regressed (${hist[hist.length - 2].average} -> ${avg}); review last edit`);
+    }
+  }
   if (avg < cfg.minVisual) missing.push(`visual judge DESIGN average is below ${cfg.minVisual} or not recorded in state.json judges.visual.average`);
   if (Array.isArray(st.openFindings) && st.openFindings.length) {
     missing.push(`${st.openFindings.length} open findings: ${st.openFindings.map(String).join('; ').slice(0, 300)}`);

@@ -11,6 +11,7 @@ const { checkState } = require('./stop-gate.js');
 const { exportTokenFiles } = require('./export-tokens.js');
 const { renderHtmlPreview } = require('./export-html.js');
 const { lintSpec } = require('./lint-spec.js');
+const { runLocalPreflight } = require('./preflight-local.js');
 
 const ROOT = __dirname;
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
@@ -119,7 +120,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -251,6 +252,8 @@ async function main() {
       const tokOut = exportTokenFiles({ brand: '#014D40', font: 'DM Sans' }, tmpOut);
       assert.ok(fs.readFileSync(tokOut.cssPath, 'utf8').includes('--accent-primary'));
       assert.ok(fs.readFileSync(tokOut.twPath, 'utf8').includes('DM Sans'));
+      assert.ok(fs.readFileSync(tokOut.tsPath, 'utf8').includes('export const tokens'));
+      assert.ok(fs.readFileSync(tokOut.dartPath, 'utf8').includes('class AppColorsLight'));
       const html = renderHtmlPreview({
         product: 'Demo', theme: { brand: '#014D40', font: 'DM Sans' },
         screens: [{ name: 'Home', blocks: [{ type: 'hero', label: 'Today', value: '86%' }, { type: 'cta', label: 'Start', to: 'Detail' }] }]
@@ -258,7 +261,16 @@ async function main() {
       assert.ok(html.includes('Demo — Local Preview'));
       assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype'));
       assert.ok(read('picker-template.html').includes('window.PICKER_DATA'));
-      console.log('PASS: export-tokens.js, export-html.js, and picker-template.html');
+
+      const specFile = path.join(tmpOut, 'screens.json');
+      fs.writeFileSync(specFile, JSON.stringify({
+        product: 'Demo', theme: { brand: '#014D40', font: 'DM Sans' },
+        screens: [{ name: 'Home', blocks: [{ type: 'cta', label: 'Go' }] }]
+      }));
+      const pre = runLocalPreflight(specFile, tmpOut);
+      assert.strictEqual(pre.ok, true);
+      assert.strictEqual(pre.files.length, 5);
+      console.log('PASS: export-tokens.js (CSS/TW/TS/Dart), export-html.js, preflight-local.js, and picker-template.html');
     } finally {
       fs.rmSync(tmpOut, { recursive: true, force: true });
     }
@@ -324,12 +336,18 @@ async function main() {
       `await dashboardPattern(p);\n` +
       `await webTablePattern(p);\n` +
       `await landingPagePattern(p);\n` +
+      `await tabletSplitPattern(p);\n` +
+      `await onboardingPattern(p, { svg: ${JSON.stringify(fs.readFileSync(path.join(ROOT, '..', 'assets', 'illustrations', 'welcome.svg'), 'utf8'))} });\n` +
+      `await paywallPattern(p);\n` +
       `return { screens: p.children.length, names: p.children.map(c => c.name) }; })()`,
       { figma, CFG: {} }
     );
-    assert.strictEqual(webRes.screens, 3);
-    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page']);
-    console.log('PASS: Web, Admin, and Website patterns with admin.js');
+    assert.strictEqual(webRes.screens, 6);
+    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page', 'Tablet Split', 'Onboarding', 'Paywall']);
+    for (const ill of ['welcome.svg', 'empty.svg', 'success.svg', 'offline.svg', 'search.svg']) {
+      assert.ok(fs.readFileSync(path.join(ROOT, '..', 'assets', 'illustrations', ill), 'utf8').includes('<svg'));
+    }
+    console.log('PASS: Web, Admin, Website, Tablet, Onboarding, Paywall patterns & SVG illustrations');
   }
 
   // 12. stop-gate.js profiles (strict, fast, starter)
@@ -361,7 +379,16 @@ async function main() {
     }));
     g = checkState(stateFile, false);
     assert.strictEqual(g.output, null);
-    console.log('PASS: stop-gate.js strict / fast / starter profiles');
+
+    // regression detection
+    fs.writeFileSync(stateFile, JSON.stringify({
+      step: 14, profile: 'fast', auditErrors: 0, prototypeUrl: 'https://figma.com/proto/1', reviewRounds: 2,
+      scoreHistory: [{ round: 1, average: 3.8 }],
+      judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.5 }, ux: { passStreak: 1 } }
+    }));
+    g = checkState(stateFile, false);
+    assert.ok(g.output && JSON.parse(g.output).reason.includes('regressed'));
+    console.log('PASS: stop-gate.js strict / fast / starter profiles + regression check');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

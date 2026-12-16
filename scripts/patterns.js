@@ -225,3 +225,85 @@ const landingPagePattern = async (parent, o = {}) => {
   for (const l of ['Privacy Policy', 'Terms of Service', 'Contact']) await text(legal, l, 'Web/Caption', 'text/secondary');
   return s;
 };
+
+// 8. Tablet Split-View Pattern (768x1024): Master list (320px) + Detail pane (fill).
+const tabletSplitPattern = async (parent, o = {}) => {
+  const s = screen(parent, o.name || 'Tablet Split', o.w || 768, o.h || 1024, 'bg/app');
+  const top = await use(s, 'Top bar', {}, { Title: o.title || 'Workspace' });
+  top.layoutSizingHorizontal = 'FILL';
+  const split = box(s, 'Split view', { dir: 'row', gap: 0, w: 'fill', h: 'fill' });
+  const left = box(split, 'Master list', { gap: 10, p: 16, w: 320, h: 'fill', bg: 'bg/card', line: true });
+  for (const it of o.items || [{ Title: 'Active item', Detail: 'Updated just now' }, { Title: 'Second item', Detail: 'Yesterday' }]) {
+    const r = await use(left, 'List row', {}, it);
+    r.layoutSizingHorizontal = 'FILL';
+  }
+  const right = box(split, 'Detail pane', { gap: 16, p: 24, w: 'fill', h: 'fill' });
+  const hero = box(right, 'Detail summary', { gap: 8, p: 20, r: 16, bg: 'bg/card', line: true, w: 'fill' });
+  await shadow(hero, 'Card');
+  await text(hero, o.detailTitle || 'Selected Item', 'Web/H1', 'text/primary', { fill: true });
+  await text(hero, o.detailBody || 'Full details, status, and primary actions appear here.', 'Web/Body', 'text/secondary', { fill: true });
+  const cta = await use(hero, 'Button', { Variant: 'Primary' }, { Label: o.cta || 'Take Action' });
+  cta.layoutSizingHorizontal = 'HUG';
+  return s;
+};
+
+// 9. Onboarding Carousel Screen (390x844): Skip, Illustration/SVG card, Dots, Title/Body, Pinned Continue.
+const onboardingPattern = async (parent, o = {}) => {
+  const s = screen(parent, o.name || 'Onboarding', o.w || 390, o.h || 844, 'bg/app');
+  const top = box(s, 'Header', { dir: 'row', px: 24, py: 16, main: 'MAX', cross: 'CENTER', w: 'fill' });
+  await text(top, o.skipText || 'Skip', 'Mobile/Label', 'text/secondary');
+
+  const body = box(s, 'Content', { gap: 20, p: 24, main: 'CENTER', cross: 'CENTER', w: 'fill' });
+  body.layoutGrow = 1;
+  const art = box(body, 'Illustration', { w: 240, h: 200, r: 24, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  if (o.svg && String(o.svg).startsWith('<svg')) {
+    const v = figma.createNodeFromSvg(o.svg); art.appendChild(v); v.name = 'illustration';
+  } else {
+    await icon(art, o.icon || 'star', 'accent/text', 48);
+  }
+  const dots = box(body, 'Progress dots', { dir: 'row', gap: 8, cross: 'CENTER', w: 'hug' });
+  const total = o.steps || 3, active = o.step || 0;
+  for (let i = 0; i < total; i++) box(dots, 'dot', { w: i === active ? 20 : 8, h: 8, r: 999, bg: i === active ? 'accent/primary' : 'border/default' });
+  await text(body, o.title || 'Stay on top of every goal', 'Mobile/H1', 'text/primary', { fill: true, center: true });
+  await text(body, o.body || 'Track daily progress with clear insights and gentle reminders.', 'Mobile/Body', 'text/secondary', { fill: true, center: true });
+
+  const bar = box(s, 'Button area', { p: 16, px: 24, w: 'fill' });
+  const cta = await use(bar, 'Button', { Variant: 'Primary' }, { Label: o.cta || 'Continue' });
+  cta.layoutSizingHorizontal = 'FILL';
+  return s;
+};
+
+// 10. Paywall / Subscription Screen (390x844): Visible Close, Benefits, Plan cards, Trial & Renewal terms, Primary CTA, Restore.
+const paywallPattern = async (parent, o = {}) => {
+  const s = screen(parent, o.name || 'Paywall', o.w || 390, o.h || 844, 'bg/app');
+  const top = box(s, 'Header', { dir: 'row', px: 24, py: 16, main: 'MAX', cross: 'CENTER', w: 'fill' });
+  const closeBtn = box(top, 'close', { w: 44, h: 44, r: 999, bg: 'bg/card', line: true, main: 'CENTER', cross: 'CENTER' });
+  await icon(closeBtn, 'close', 'text/primary', 20);
+
+  const body = box(s, 'Content', { gap: 16, px: 24, py: 8, w: 'fill' });
+  body.layoutGrow = 1;
+  await text(body, o.title || 'Unlock Pro Access', 'Mobile/H1', 'text/primary', { fill: true });
+  for (const b of o.benefits || ['Unlimited projects & exports', 'Full Light & Dark themes', 'Priority cloud sync']) {
+    const r = box(body, 'Benefit', { dir: 'row', gap: 10, cross: 'CENTER', w: 'fill' });
+    await icon(r, 'check', 'status/success', 18);
+    await text(r, b, 'Mobile/Body S', 'text/primary', { fill: true });
+  }
+
+  for (const plan of o.plans || [
+    { name: 'Annual Plan', price: '$39.99 / year', note: '7-day free trial, then $39.99/yr. Cancel anytime.', selected: true },
+    { name: 'Monthly Plan', price: '$5.99 / month', note: 'Billed monthly. Cancel anytime.', selected: false }
+  ]) {
+    const card = box(body, 'Plan ' + plan.name, { gap: 4, p: 16, r: 16, bg: plan.selected ? 'accent/soft' : 'bg/card', line: true, w: 'fill' });
+    if (plan.selected) { card.strokes = [paint('accent/primary', card)]; card.strokeWeight = 2; }
+    const row = box(card, 'plan row', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+    await text(row, plan.name, 'Mobile/Title', 'text/primary');
+    await text(row, plan.price, 'Mobile/Label', plan.selected ? 'accent/text' : 'text/primary');
+    await text(card, plan.note, 'Mobile/Caption', 'text/secondary', { fill: true });
+  }
+
+  const bar = box(s, 'Button area', { gap: 10, p: 16, px: 24, bg: 'bg/card', line: true, w: 'fill' });
+  const cta = await use(bar, 'Button', { Variant: 'Primary' }, { Label: o.cta || 'Start 7-Day Free Trial' });
+  cta.layoutSizingHorizontal = 'FILL';
+  await text(bar, 'Restore purchases · Privacy · Terms', 'Mobile/Caption', 'text/secondary', { fill: true, center: true });
+  return s;
+};
