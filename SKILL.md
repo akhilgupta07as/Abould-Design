@@ -44,10 +44,14 @@ In the working folder, `plans/<project>/`: `requirement.md`, `plan.md`, `plan-re
 `state.json` is how the work survives a closed session or a compacted context. Read it first at the start of every session; update it after every batch.
 
 ```json
-{ "step": 9, "profile": "strict", "fileKey": "", "choices": { "brand": "", "style": "", "font": "" },
+{ "step": 9, "target": "figma", "profile": "strict", "fileKey": "", "canvaDesignUrl": "", "choices": { "brand": "", "style": "", "font": "" },
   "screens": [ { "name": "Home", "platform": "mobile", "batch": 1, "nodeId": "", "status": "planned|built|audited|judged|passed" } ],
   "pilotGate": { "mobile": "pending|passed" }, "auditErrors": 0, "judges": { "defect": {"passStreak": 0}, "visual": {"passStreak": 0, "average": 0}, "ux": {"passStreak": 0} }, "prototypeUrl": "", "blocked": "", "awaiting": "", "states": [], "openFindings": [], "reviewRounds": 0 }
 ```
+
+**Targets (`state.json` `"target"`):**
+- `"figma"` (default): builds the complete design, components, states, prototype, and animations **100% in Figma** (skips Canva).
+- `"canva"`: builds the complete design **100% in Canva** following [references/canva-guide.md](references/canva-guide.md) (skips Figma completely; records `canvaDesignUrl` in `state.json`, and pairs with `preflight-local.js` for interactive HTML prototype & developer handoff).
 
 **Profiles (`state.json` `"profile"`):**
 - `"strict"` (default): dual-mode Light & Dark, 2 consecutive passing rounds across all 3 judges, DESIGN average ≥ 3.7, wired prototype URL.
@@ -59,7 +63,9 @@ In the working folder, `plans/<project>/`: `requirement.md`, `plan.md`, `plan-re
 
 ## Pipeline (run in order; do not start a step before the one above has passed)
 
-**1. Preflight.** Before any planning: Figma connector present (`whoami`); an edit seat on the plan; load the Figma server's `figma-use` guidance (required before `use_figma`); create or open the file and make one test write; check whether a variable collection can have two modes (if only 1 mode is allowed on a Starter plan, set `"profile": "starter"` in `state.json` and run single-theme / 3-page mode); check web search and the Agent tool (without it nothing can be judged independently: the result is NOT FINAL). Anything missing: tell the user in one message what to connect or enable, and stop. See [references/figma-pitfalls.md](references/figma-pitfalls.md). Repeated permission prompts stall unattended runs: tell the user which tools to allow; never change their permission settings yourself.
+**1. Preflight.** Check `"target"` (`"figma"` or `"canva"`).
+- If `"target": "canva"`: verify Canva MCP access (`list-brand-kits`) and follow [references/canva-guide.md](references/canva-guide.md) (do not run Figma preflight or `use_figma`).
+- If `"target": "figma"` (default): Figma connector present (`whoami`); an edit seat on the plan; load the Figma server's `figma-use` guidance (required before `use_figma`); create or open the file and make one test write; check whether a variable collection can have two modes (if only 1 mode is allowed on a Starter plan, set `"profile": "starter"` in `state.json` and run single-theme / 3-page mode); check web search and the Agent tool (without it nothing can be judged independently: the result is NOT FINAL). Anything missing: tell the user in one message what to connect or enable, and stop. See [references/figma-pitfalls.md](references/figma-pitfalls.md). Repeated permission prompts stall unattended runs: tell the user which tools to allow; never change their permission settings yourself.
 
 **2. Intake.** Save the requirement verbatim to `requirement.md` (convert PDF, DOCX, sheets, images of notes, linked docs or Figma boards to text; list anything you could not read). Then ask ONE message containing only what the requirement does not already answer:
 - A logo file or brand colour codes, or should you suggest?

@@ -38,7 +38,10 @@ for k in ("defect", "visual", "ux"):
     if (j.get(k) or {}).get("passStreak", 0) < cfg["minStreak"]: missing.append("%s judge has not passed %d round(s) in a row" % (k, cfg["minStreak"]))
 if float((j.get("visual") or {}).get("average", 0) or 0) < cfg["minVisual"]: missing.append("visual judge DESIGN average is below %s or not recorded in state.json judges.visual.average" % cfg["minVisual"])
 if st.get("openFindings"): missing.append("%d open findings: %s" % (len(st["openFindings"]), "; ".join(map(str, st["openFindings"]))[:300]))
-if cfg["requirePrototype"] and not st.get("prototypeUrl"): missing.append("no prototype URL in state.json (wire links, then record prototypeUrl)")
+if st.get("target") == "canva":
+    if not st.get("canvaDesignUrl"): missing.append("no Canva design URL in state.json (record canvaDesignUrl)")
+elif cfg["requirePrototype"] and not st.get("prototypeUrl"):
+    missing.append("no prototype URL in state.json (wire links, then record prototypeUrl)")
 if not os.path.exists(os.path.join(folder, "handoff.md")): missing.append("handoff.md is not written")
 if not missing: sys.exit(0)
 n = st.get("gateBlocks", 0) + 1

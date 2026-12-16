@@ -1,17 +1,18 @@
-# Canva Design Target Guide
+# Canva-Only Pipeline (`"target": "canva"`)
 
-Use this workflow when the user requests **Canva** output (presentations, social posts, marketing banners, flyers, store graphics, or brand kits) or `"target": "canva"` / `"both"` in `state.json`.
+When the user chooses **Canva**, the entire design runs **100% inside Canva**—never touch Figma (`use_figma` or Figma preflight is skipped completely).
 
-## 1. Two Ways to Deliver to Canva
-1. **Canva MCP Server (Direct):** When the Canva plugin (`antigravity-plugins-partners/plugin/canva`) is installed and signed in, create, edit, resize, and brand-check designs directly in the user's Canva account using the locked brand hex, typography, and copy from `style-spec.md`.
-2. **Canva-Ready SVG Artboards (Zero-Plugin Fallback):** Use `scripts/export-svg.js` with Canva preset dimensions so every slide/post imports cleanly into Canva as editable vector layers:
-   - `instagram`: `1080 × 1080`
-   - `story`: `1080 × 1920` (also Play Store / Reels / TikTok)
-   - `presentation`: `1920 × 1080` (16:9 pitch decks)
-   - `banner`: `1200 × 628` (social/web hero banners)
-   - `appstore`: `1290 × 2796`
-
-## 2. Brand & Quality Rules for Canva Outputs
-- Apply the exact `Tokens` colour palette (`accent/primary`, `bg/app`, `bg/card`, `text/primary`, `text/secondary`) and WCAG contrast rules from [references/ui-rules.md](ui-rules.md).
-- Keep copy concise (headline + 1 supporting line + clear CTA per slide/post) and avoid overlapping or clipped text.
-- Export `tokens.css`, `handoff-dev.md`, and the SVG artboards alongside any Canva design links in `handoff.md`.
+## Standalone Canva Pipeline
+1. **Preflight (Canva):** Check Canva MCP access (`list-brand-kits`, `search-designs`). If not signed in, tell the user to connect Canva in the Plugins Manager and stop.
+2. **Intake & Plan Confirmation:** Same Step 2–4 flow (`requirement.md`, `plan.md`, `abould-plan-verifier`, `"awaiting": "plan"` confirmation).
+3. **Colour & Style Pick:** Present 6 colour themes + 2+ style directions in [scripts/picker-template.html](scripts/picker-template.html) (no Figma `Options` page).
+4. **Build Everything in Canva:**
+   - Create the multi-page design in Canva via `create-design` (or `create-design-from-brand-template`) covering all planned screens, slides, or marketing assets.
+   - Refine layout, typography, colours, and copy via `edit-design`, resize variants via `resize-design` if needed, and organize into a project folder (`create-folder`, `move-item-to-folder`).
+5. **Review & Brand Check:**
+   - Run Canva brand review (`canva-brand-check` / `list-brand-kits`) and design critique (`canva-design-feedback`), fixing any issues with `edit-design`.
+   - Record the Canva design URL in `state.json` as `"canvaDesignUrl"`.
+6. **Export, Local Interactive Prototype & Developer Handoff:**
+   - Export Canva deliverables (`export-design`: PNG/PDF/MP4).
+   - Run `node scripts/preflight-local.js --in <screens.json> --out plans/<project>` to deliver the interactive click-through HTML prototype (`preview.html`, since Canva has no native UI prototype API) plus `handoff-dev.md`, `tokens.css`, `tailwind.tokens.json`, `tokens.ts`, `theme.dart`, `widgets.dart`, `components.tsx`, and Canva-ready SVGs.
+   - Write `handoff.md` with the Canva design link, exported files, and review results.

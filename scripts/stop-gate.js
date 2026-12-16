@@ -69,7 +69,11 @@ function checkState(statePath, writeBack = true) {
   if (Array.isArray(st.openFindings) && st.openFindings.length) {
     missing.push(`${st.openFindings.length} open findings: ${st.openFindings.map(String).join('; ').slice(0, 300)}`);
   }
-  if (cfg.requirePrototype && !st.prototypeUrl) missing.push('no prototype URL in state.json (wire links, then record prototypeUrl)');
+  if (st.target === 'canva') {
+    if (!st.canvaDesignUrl) missing.push('no Canva design URL in state.json (record canvaDesignUrl)');
+  } else if (cfg.requirePrototype && !st.prototypeUrl) {
+    missing.push('no prototype URL in state.json (wire links, then record prototypeUrl)');
+  }
   if (!fs.existsSync(path.join(folder, 'handoff.md'))) missing.push('handoff.md is not written');
 
   if (!missing.length) return { exitCode: 0, output: null };
