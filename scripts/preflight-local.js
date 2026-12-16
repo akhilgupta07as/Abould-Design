@@ -10,6 +10,8 @@ const { exportTokenFiles } = require('./export-tokens.js');
 const { renderHtmlPreview } = require('./export-html.js');
 const { generateDevHandoff } = require('./export-handoff.js');
 const { exportCodeFiles } = require('./export-code.js');
+const { exportSvgScreens } = require('./export-svg.js');
+const { exportFlutterFiles } = require('./export-flutter.js');
 
 function runLocalPreflight(inPath, outDir) {
   const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
@@ -24,10 +26,12 @@ function runLocalPreflight(inPath, outDir) {
   const devDocPath = path.join(outDir, 'handoff-dev.md');
   fs.writeFileSync(devDocPath, generateDevHandoff(spec));
   const code = exportCodeFiles(spec, outDir);
+  const fl = exportFlutterFiles(spec, outDir);
+  const svgs = exportSvgScreens(spec, path.join(outDir, 'svg'));
   return {
     ok: true,
     lint,
-    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath, devDocPath, code.tsxPath]
+    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath, devDocPath, code.tsxPath, fl.dartWidgetsPath, ...svgs]
   };
 }
 

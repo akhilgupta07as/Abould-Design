@@ -23,7 +23,7 @@ Restart Claude Code.
 2. Answer one intake message (if any key details are missing).
 3. Review and confirm the verified **plan** (or request changes before design starts).
 4. Pick a colour theme and design style in one combined picker inside the chat.
-5. Wait. Everything else runs automatically: it builds, checks, wires prototype animations, and fixes issues itself, then hands over the Figma file, prototype link, screenshots, `handoff-dev.md`, and developer exports (`tokens.css`, `tailwind.tokens.json`, `tokens.ts`, `theme.dart`, React `components.tsx`). A cross-platform stop gate (`scripts/stop-gate.sh` / `scripts/stop-gate.js`) keeps it from ending early.
+5. Wait. Everything else runs automatically: it builds, checks, wires prototype animations, and fixes issues itself, then hands over the Figma file, prototype link, screenshots, `handoff-dev.md`, universal SVG artboards (`export-svg.js` for Penpot/Sketch/Canva/Illustrator), and developer exports (`tokens.css`, `tailwind.tokens.json`, `tokens.ts`, `theme.dart`, Flutter `widgets.dart`, React `components.tsx`). A cross-platform stop gate (`scripts/stop-gate.sh` / `scripts/stop-gate.js`) keeps it from ending early.
 
 Claude may ask you to allow tools; allowing the Figma tools once avoids stops in the middle.
 

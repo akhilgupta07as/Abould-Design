@@ -120,7 +120,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js', 'export-svg.js', 'export-flutter.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -280,8 +280,10 @@ async function main() {
       }));
       const pre = runLocalPreflight(specFile, tmpOut);
       assert.strictEqual(pre.ok, true);
-      assert.strictEqual(pre.files.length, 7);
+      assert.strictEqual(pre.files.length, 9);
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', '01-home.svg'), 'utf8').includes('<svg'));
       const devDoc = fs.readFileSync(path.join(tmpOut, 'handoff-dev.md'), 'utf8');
       for (const sec of ['Screen & Route Map', 'Typography, Spacing & Radius Scales', 'Component & Interaction Inventory', 'Prototype Flows & Motion', 'Developer Implementation Checklist']) {
         assert.ok(devDoc.includes(sec), 'Missing section: ' + sec);
