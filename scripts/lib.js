@@ -60,6 +60,7 @@ const text = async (parent, chars, style, colour = 'text/primary', o = {}) => {
   await t.setTextStyleIdAsync(s.id); parent.appendChild(t); t.fills = [paint(colour, t)];
   if (o.fill) { t.layoutSizingHorizontal = 'FILL'; t.textAutoResize = 'HEIGHT'; }
   if (o.center) t.textAlignHorizontal = 'CENTER';
+  else if (CFG.rtl && !o.ltr) t.textAlignHorizontal = 'RIGHT';
   return t;
 };
 const component = async name => {
@@ -165,4 +166,10 @@ const donutRing = async (parent, pct, o = {}) => {
   await text(lbl, o.value || Math.round(ratio * 100) + '%', pf + '/H2', 'text/primary', { center: true });
   await text(lbl, o.caption || 'Progress', pf + '/Caption', 'text/secondary', { center: true });
   return wrap;
+};
+// Mirror horizontal row child order when CFG.rtl is enabled.
+const rtlMirror = row => {
+  if (!CFG.rtl || !row || row.layoutMode !== 'HORIZONTAL' || !row.children || row.children.length < 2) return row;
+  for (const k of [...row.children].reverse()) row.appendChild(k);
+  return row;
 };

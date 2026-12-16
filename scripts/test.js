@@ -10,6 +10,7 @@ const vm = require('vm');
 const { checkState } = require('./stop-gate.js');
 const { exportTokenFiles } = require('./export-tokens.js');
 const { renderHtmlPreview } = require('./export-html.js');
+const { lintSpec } = require('./lint-spec.js');
 
 const ROOT = __dirname;
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
@@ -31,7 +32,7 @@ function makeMockFigma({ allowMultiMode = true } = {}) {
       layoutMode: 'NONE', itemSpacing: 0, paddingTop: 0, paddingBottom: 0,
       paddingLeft: 0, paddingRight: 0, reactions: [], componentProperties: {},
       get absoluteBoundingBox() { return { x: this.x, y: this.y, width: this.width, height: this.height }; },
-      appendChild(c) { c.parent = this; this.children.push(c); },
+      appendChild(c) { if (c.parent === this) this.children = this.children.filter(x => x !== c); c.parent = this; this.children.push(c); },
       insertChild(i, c) { c.parent = this; this.children.splice(i, 0, c); },
       resize(w, h) { this.width = w; this.height = h; },
       resizeWithoutConstraints(w, h) { this.width = w; this.height = h; },
@@ -118,7 +119,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -261,7 +262,47 @@ async function main() {
     }
   }
 
-  // 10. stop-gate.js profiles (strict, fast, starter)
+  // 10. patterns.js + RTL mirroring + lint-spec.js
+  {
+    const figma = makeMockFigma({ allowMultiMode: true });
+    const asset = name => fs.readFileSync(path.join(ROOT, '..', 'assets', name), 'utf8');
+    await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40' }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    await vm.runInNewContext(
+      runFigmaScript({ font: 'Inter', googleSvg: asset('google-g.svg'), appleSvg: asset('apple.svg'), tabs: [['Home', 'home'], ['Settings', 'settings']] }, ['lib.js', 'components.js']),
+      { figma, CFG: {} }
+    );
+    const patRes = await vm.runInNewContext(
+      `(async () => { const CFG = { font: 'Inter', rtl: true };\n${read('lib.js')}\n${read('patterns.js')}\n` +
+      `const p = await page('Patterns');\n` +
+      `const a = await authPattern(p);\n` +
+      `const l = await listSearchPattern(p, { activeTab: 'Home' });\n` +
+      `const d = await detailActionPattern(p, { status: 'Active' });\n` +
+      `const st = await settingsPattern(p, { activeTab: 'Settings' });\n` +
+      `const row = box(p, 'rtl', { dir: 'row' }); const t1 = await text(row, 'First', 'Mobile/Body'); const t2 = await text(row, 'Second', 'Mobile/Body'); rtlMirror(row);\n` +
+      `return { count: p.children.length, firstChar: row.children[0].characters, align: t1.textAlignHorizontal }; })()`,
+      { figma, CFG: {} }
+    );
+    assert.strictEqual(patRes.count, 5);
+    assert.strictEqual(patRes.firstChar, 'Second');
+    assert.strictEqual(patRes.align, 'RIGHT');
+
+    const goodLint = lintSpec({ screens: [{ name: 'Home', blocks: [{ type: 'cta', label: 'Go' }] }] });
+    assert.strictEqual(goodLint.pass, true);
+    const badLint = lintSpec({
+      screens: [{
+        name: 'Bad Detail', hasBack: false,
+        blocks: [
+          { type: 'cta', label: 'A' }, { type: 'cta', label: 'B' },
+          { type: 'list', items: [{ title: 'Item 1', meta: '100 kcal, 10 g' }, { title: 'Item 2', meta: '100 kcal, 10 g' }] }
+        ]
+      }]
+    });
+    assert.strictEqual(badLint.pass, false);
+    assert.ok(badLint.errors.length >= 3);
+    console.log('PASS: patterns.js, RTL mirroring, and lint-spec.js');
+  }
+
+  // 11. stop-gate.js profiles (strict, fast, starter)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abould-gate-'));
   try {
     const stateFile = path.join(tmp, 'state.json');
