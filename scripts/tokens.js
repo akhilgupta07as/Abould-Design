@@ -1,5 +1,6 @@
 // Step 1: colour tokens in BOTH modes, text styles, shadows. Needs lib.js.
 // CFG: {font, brand:'#..', radius:{sm,md,lg,xl}, tint:'#..' (optional neutral tint), light:{token:hex}, dark:{token:hex} (optional overrides)}
+requireCfg(['brand']); hex(CFG.brand);
 const lum = c => { const f = x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
 const ratio = (a, b) => { const x = lum(hex(a)), y = lum(hex(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const mix = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + ['r', 'g', 'b'].map(k => Math.round((x[k] * (1 - t) + y[k] * t) * 255).toString(16).padStart(2, '0')).join(''); };

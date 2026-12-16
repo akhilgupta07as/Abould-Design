@@ -413,6 +413,37 @@ async function main() {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
+  // 13. Negative & edge-case tests (invalid hex, missing CFG, duplicate table numbers)
+  {
+    const figma = makeMockFigma({ allowMultiMode: true });
+    await assert.rejects(
+      vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: 'not-a-hex' }, ['lib.js', 'tokens.js']), { figma, CFG: {} }),
+      /Invalid hex colour/
+    );
+    await assert.rejects(
+      vm.runInNewContext(runFigmaScript({ font: 'Inter' }, ['lib.js', 'tokens.js']), { figma, CFG: {} }),
+      /Missing required CFG\.brand/
+    );
+    await assert.rejects(
+      vm.runInNewContext(runFigmaScript({ font: 'Inter' }, ['lib.js', 'prototype.js']), { figma, CFG: {} }),
+      /Missing required CFG\.page/
+    );
+    const shortHex = await vm.runInNewContext(
+      runFigmaScript({ font: 'Inter', brand: '#043' }, ['lib.js', 'tokens.js']),
+      { figma, CFG: {} }
+    );
+    assert.strictEqual(shortHex.primaryMode, 'Light');
+
+    await assert.rejects(
+      vm.runInNewContext(
+        `(async () => { const CFG = { font: 'Inter' };\n${read('lib.js')}\n${read('admin.js')}\nconst p = await page('Admin');\nawait table(p, { width: 520, columns: [{ title: 'Item', w: 200, type: 'main' }, { title: 'A', w: 120, type: 'number' }, { title: 'B', w: 120, type: 'number' }], rows: [[{ title: 'One' }, 10, 20], [{ title: 'Two' }, 10, 20]] }); })()`,
+        { figma, CFG: {} }
+      ),
+      /identical numbers/
+    );
+    console.log('PASS: negative & edge-case guards (hex, CFG, admin table)');
+  }
+
   console.log('\nALL TESTS PASSED');
 }
 

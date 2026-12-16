@@ -6,6 +6,7 @@
 //   wireBack: true,
 //   flows: [{ from: '10. Home', trigger: 'Add', to: '11. Food Search', kind: 'NODE', nav: 'NAVIGATE', anim: 'SMART_ANIMATE' }]
 // }
+requireCfg(['page']);
 const p = await page(CFG.page);
 await figma.setCurrentPageAsync(p);
 

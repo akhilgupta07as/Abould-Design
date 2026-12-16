@@ -13,7 +13,16 @@ const reload = async () => {
 };
 await reload();
 
-const hex = h => { const n = parseInt(h.replace('#', ''), 16); return { r: (n >> 16 & 255) / 255, g: (n >> 8 & 255) / 255, b: (n & 255) / 255 }; };
+const hex = h => {
+  const s = String(h || '').trim().replace(/^#/, '');
+  const full = /^[0-9a-f]{3}$/i.test(s) ? s.split('').map(c => c + c).join('') : s;
+  if (!/^[0-9a-f]{6}$/i.test(full)) throw new Error('Invalid hex colour: ' + h);
+  const n = parseInt(full, 16);
+  return { r: (n >> 16 & 255) / 255, g: (n >> 8 & 255) / 255, b: (n & 255) / 255 };
+};
+const requireCfg = keys => {
+  for (const k of keys) if (CFG[k] === undefined || CFG[k] === null || CFG[k] === '') throw new Error('Missing required CFG.' + k);
+};
 // Bound paint with the resolved colour as its base, or it can render black.
 const paint = (name, node) => {
   const v = V[name]; if (!v) throw new Error('Missing colour variable ' + name);

@@ -1,0 +1,12 @@
+{
+  "name": "abould-design",
+  "version": "3.0.0",
+  "description": "Autonomous AI-to-Figma design skill with design system tokens, components, patterns, prototype wiring, and multi-judge verification.",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
