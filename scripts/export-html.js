@@ -64,6 +64,10 @@ function renderHtmlPreview(spec) {
   .cta:active, .row[data-to]:active { transform:scale(.97); }
   .device.proto-hide { display:none; }
   .device.proto-show { animation:fadeUp .26s cubic-bezier(.22,1,.36,1) both; }
+  .guide { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; }
+  .sw-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .sw { display:flex; align-items:center; gap:6px; font-size:12px; background:var(--bg); border:1px solid var(--line); padding:4px 10px; border-radius:999px; }
+  .sw i { width:12px; height:12px; border-radius:999px; display:inline-block; border:1px solid rgba(0,0,0,.15); }
   @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
   @keyframes barGrow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
 </style>
@@ -76,6 +80,17 @@ function renderHtmlPreview(spec) {
       <button id="backBtn" style="display:none;padding:8px 14px;border-radius:8px;border:1px solid #ccc;cursor:pointer;">← Back</button>
       <button onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;cursor:pointer;">Toggle Dark/Light</button>
     </div>
+  </div>
+  <div class="guide">
+    <div class="sw-row">
+      <strong>Tokens:</strong>
+      <span class="sw"><i style="background:var(--accent)"></i>Accent</span>
+      <span class="sw"><i style="background:var(--soft)"></i>Soft</span>
+      <span class="sw"><i style="background:var(--bg)"></i>App BG</span>
+      <span class="sw"><i style="background:var(--card)"></i>Card</span>
+      <span class="sw"><i style="background:var(--text)"></i>Text</span>
+    </div>
+    <div class="sub">Font: <strong>${esc(tokens.font)}</strong> · Scale: 12 / 14 / 16 / 20 / 24 / 32 px</div>
   </div>
   <div class="grid" id="grid">${cards}</div>
   <script>

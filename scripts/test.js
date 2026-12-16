@@ -120,7 +120,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -270,7 +270,7 @@ async function main() {
         screens: [{ name: 'Home', blocks: [{ type: 'hero', label: 'Today', value: '86%' }, { type: 'cta', label: 'Start', to: 'Detail' }] }]
       });
       assert.ok(html.includes('Demo — Local Preview'));
-      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype'));
+      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype') && html.includes('Tokens:'));
       assert.ok(read('picker-template.html').includes('window.PICKER_DATA'));
 
       const specFile = path.join(tmpOut, 'screens.json');
@@ -280,7 +280,8 @@ async function main() {
       }));
       const pre = runLocalPreflight(specFile, tmpOut);
       assert.strictEqual(pre.ok, true);
-      assert.strictEqual(pre.files.length, 6);
+      assert.strictEqual(pre.files.length, 7);
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       const devDoc = fs.readFileSync(path.join(tmpOut, 'handoff-dev.md'), 'utf8');
       for (const sec of ['Screen & Route Map', 'Typography, Spacing & Radius Scales', 'Component & Interaction Inventory', 'Prototype Flows & Motion', 'Developer Implementation Checklist']) {
         assert.ok(devDoc.includes(sec), 'Missing section: ' + sec);
@@ -341,6 +342,7 @@ async function main() {
         font: 'Inter',
         googleSvg: asset('google-g.svg'),
         appleSvg: asset('apple.svg'),
+        tabs: [['Home', 'home'], ['Wallet', 'card']],
         nav: [['Main', [['Overview', 'home'], ['Items', 'list']]]]
       }, ['lib.js', 'components.js']),
       { figma, CFG: {} }
@@ -354,11 +356,14 @@ async function main() {
       `await tabletSplitPattern(p);\n` +
       `await onboardingPattern(p, { svg: ${JSON.stringify(fs.readFileSync(path.join(ROOT, '..', 'assets', 'illustrations', 'welcome.svg'), 'utf8'))} });\n` +
       `await paywallPattern(p);\n` +
+      `await cartCheckoutPattern(p);\n` +
+      `await chatThreadPattern(p);\n` +
+      `await walletHomePattern(p, { activeTab: 'Home' });\n` +
       `return { screens: p.children.length, names: p.children.map(c => c.name) }; })()`,
       { figma, CFG: {} }
     );
-    assert.strictEqual(webRes.screens, 6);
-    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page', 'Tablet Split', 'Onboarding', 'Paywall']);
+    assert.strictEqual(webRes.screens, 9);
+    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page', 'Tablet Split', 'Onboarding', 'Paywall', 'Cart', 'Chat', 'Wallet']);
     for (const ill of ['welcome.svg', 'empty.svg', 'success.svg', 'offline.svg', 'search.svg']) {
       assert.ok(fs.readFileSync(path.join(ROOT, '..', 'assets', 'illustrations', ill), 'utf8').includes('<svg'));
     }

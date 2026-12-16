@@ -307,3 +307,77 @@ const paywallPattern = async (parent, o = {}) => {
   await text(bar, 'Restore purchases · Privacy · Terms', 'Mobile/Caption', 'text/secondary', { fill: true, center: true });
   return s;
 };
+
+// 11. Cart & Checkout Pattern (390x844): Top bar, Cart items, Promo code bar, Order summary, Payment card, Pinned Checkout CTA.
+const cartCheckoutPattern = async (parent, o = {}) => {
+  const s = screen(parent, o.name || 'Cart', o.w || 390, o.h || 844, 'bg/app');
+  const top = await use(s, 'Top bar', {}, { Title: o.title || 'Your Cart' });
+  top.layoutSizingHorizontal = 'FILL';
+  const body = box(s, 'Content', { gap: 12, px: 24, py: 12, w: 'fill' });
+  body.layoutGrow = 1;
+
+  for (const it of o.items || [{ Title: 'Artisan Matcha', Meta: '250g · Tin', Price: '$24.00' }, { Title: 'Ceramic Whisk', Meta: 'Bamboo · Standard', Price: '$18.00' }]) {
+    const ci = await use(body, 'Cart item', {}, it);
+    ci.layoutSizingHorizontal = 'FILL';
+  }
+  const promo = await use(body, 'Promo code bar', {}, { Placeholder: 'Enter promo code' });
+  promo.layoutSizingHorizontal = 'FILL';
+  const sum = await use(body, 'Order summary', {}, o.summary || { Subtotal: '$42.00', Shipping: '$4.00', Total: '$46.00' });
+  sum.layoutSizingHorizontal = 'FILL';
+  const pay = await use(body, 'Payment method card', { State: 'Selected' }, { Brand: 'Visa ending in 4242', Expiry: 'Expires 08/28' });
+  pay.layoutSizingHorizontal = 'FILL';
+
+  const bar = box(s, 'Button area', { p: 16, px: 24, bg: 'bg/card', line: true, w: 'fill' });
+  const cta = await use(bar, 'Button', { Variant: 'Primary' }, { Label: o.cta || 'Place Order · $46.00' });
+  cta.layoutSizingHorizontal = 'FILL';
+  return s;
+};
+
+// 12. Chat Thread Pattern (390x844): Top bar, Incoming/Outgoing Chat bubbles, Pinned Chat composer.
+const chatThreadPattern = async (parent, o = {}) => {
+  const s = screen(parent, o.name || 'Chat', o.w || 390, o.h || 844, 'bg/app');
+  const top = await use(s, 'Top bar', {}, { Title: o.title || 'Maya Lin' });
+  top.layoutSizingHorizontal = 'FILL';
+  const body = box(s, 'Messages', { gap: 12, p: 20, w: 'fill' });
+  body.layoutGrow = 1;
+
+  for (const m of o.messages || [
+    { sender: 'Incoming', Message: 'Hey! Ready for the design review at 3 PM?', Time: '10:12 AM' },
+    { sender: 'Outgoing', Message: 'Yes! I just exported the interactive prototype.', Time: '10:14 AM' },
+    { sender: 'Incoming', Message: 'Awesome, see you in a bit.', Time: '10:15 AM' }
+  ]) {
+    const row = box(body, 'msg row', { dir: 'row', main: m.sender === 'Outgoing' ? 'MAX' : 'MIN', w: 'fill' });
+    await use(row, 'Chat bubble', { Sender: m.sender }, { Message: m.Message, Time: m.Time });
+  }
+  const compBar = await use(s, 'Chat composer', {}, { Placeholder: o.placeholder || 'Write a message...' });
+  compBar.layoutSizingHorizontal = 'FILL';
+  return s;
+};
+
+// 13. Wallet Home Pattern (390x844): Wallet balance card, Quick action grid, chartBars, Transaction rows, optional Tab bar.
+const walletHomePattern = async (parent, o = {}) => {
+  const s = screen(parent, o.name || 'Wallet', o.w || 390, o.h || 844, 'bg/app');
+  const body = box(s, 'Content', { gap: 16, p: 24, w: 'fill' });
+  body.layoutGrow = 1;
+
+  const bal = await use(body, 'Wallet balance card', {}, o.wallet || { Label: 'Available balance', Balance: '$4,820.50', Change: '+$320.00 this week' });
+  bal.layoutSizingHorizontal = 'FILL';
+  const qa = await use(body, 'Quick action grid', {}, {});
+  qa.layoutSizingHorizontal = 'FILL';
+  await chartBars(body, o.chart || [
+    { label: 'Mon', value: 35 }, { label: 'Tue', value: 52 }, { label: 'Wed', value: 84, active: true }, { label: 'Thu', value: 48 }
+  ], { title: 'Spending', period: 'This week', h: 110 });
+
+  for (const tx of o.transactions || [
+    { Title: 'Coffee Roasters', Category: 'Dining · Today', Amount: '-$6.50' },
+    { Title: 'Design Retainer', Category: 'Income · Yesterday', Amount: '+$1,200.00' }
+  ]) {
+    const tr = await use(body, 'Transaction row', {}, tx);
+    tr.layoutSizingHorizontal = 'FILL';
+  }
+  if (o.activeTab) {
+    const tb = await use(s, 'Tab bar', { Active: o.activeTab }, {});
+    tb.layoutSizingHorizontal = 'FILL';
+  }
+  return s;
+};
