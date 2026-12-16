@@ -12,6 +12,7 @@ const { exportTokenFiles, buildTokens } = require('./export-tokens.js');
 const { renderHtmlPreview } = require('./export-html.js');
 const { lintSpec } = require('./lint-spec.js');
 const { runLocalPreflight } = require('./preflight-local.js');
+const { exportSvgScreens, SVG_PRESETS } = require('./export-svg.js');
 
 const ROOT = __dirname;
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
@@ -284,6 +285,9 @@ async function main() {
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', '01-home.svg'), 'utf8').includes('<svg'));
+      assert.deepStrictEqual(SVG_PRESETS.instagram, [1080, 1080]);
+      const canvaSvgs = exportSvgScreens({ theme: { brand: '#014D40' }, screens: [{ name: 'Promo', preset: 'presentation', blocks: [{ type: 'hero', label: 'Launch', value: 'v3.0' }] }] }, path.join(tmpOut, 'canva'));
+      assert.ok(fs.readFileSync(canvaSvgs[0], 'utf8').includes('width="1920" height="1080"'));
       const devDoc = fs.readFileSync(path.join(tmpOut, 'handoff-dev.md'), 'utf8');
       for (const sec of ['Screen & Route Map', 'Typography, Spacing & Radius Scales', 'Component & Interaction Inventory', 'Prototype Flows & Motion', 'Developer Implementation Checklist']) {
         assert.ok(devDoc.includes(sec), 'Missing section: ' + sec);

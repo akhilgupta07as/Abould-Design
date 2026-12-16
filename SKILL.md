@@ -1,6 +1,6 @@
 ---
 name: abould-design
-description: Turn any product requirement (PDF, document, notes, chat text, screen list) into a finished Figma design - mobile app, web app, admin panel, website or tablet, in light and dark, in device frames, checked and reviewed end to end. Use when asked to design, redesign or review an app, website, dashboard, screens or a design system in Figma.
+description: Turn any product requirement (PDF, document, notes, chat text, screen list) into a finished Figma design (and optional Canva / SVG / HTML / developer code outputs) - mobile app, web app, admin panel, website, tablet, or marketing graphics, in light and dark, checked and reviewed end to end. Use when asked to design, redesign or review an app, website, dashboard, screens, Canva assets, or a design system.
 hooks:
   Stop:
     - hooks:
@@ -64,7 +64,7 @@ In the working folder, `plans/<project>/`: `requirement.md`, `plan.md`, `plan-re
 **2. Intake.** Save the requirement verbatim to `requirement.md` (convert PDF, DOCX, sheets, images of notes, linked docs or Figma boards to text; list anything you could not read). Then ask ONE message containing only what the requirement does not already answer:
 - A logo file or brand colour codes, or should you suggest?
 - Any reference for layout or style (screens, Figma link, website)? A reference wins over every default here.
-- Platforms (mobile, web app, admin, website, tablet) and UI language.
+- Platforms (mobile, web app, admin, website, tablet, or Canva marketing/deck) and UI language. See [references/canva-guide.md](references/canva-guide.md) when targeting Canva (`"target": "canva"` or `"both"` in `state.json`).
 - A font you must use?
 - May you generate photos with Figma AI credits, or will they send images?
 - At most three guesses that would change much of the design if wrong.

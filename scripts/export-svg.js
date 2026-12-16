@@ -8,15 +8,28 @@ const { buildTokens } = require('./export-tokens.js');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const SVG_PRESETS = {
+  mobile: [390, 844],
+  web: [1200, 800],
+  instagram: [1080, 1080],
+  story: [1080, 1920],
+  presentation: [1920, 1080],
+  banner: [1200, 628],
+  appstore: [1290, 2796],
+  playstore: [1080, 1920]
+};
+
 function renderScreenSvg(screenSpec, themeCfg = {}) {
   const T = buildTokens(themeCfg).light;
-  const W = screenSpec.platform === 'web' ? 1200 : 390;
-  const H = screenSpec.platform === 'web' ? 800 : 844;
-  const pad = screenSpec.platform === 'web' ? 40 : 24;
+  const preset = SVG_PRESETS[screenSpec.preset || screenSpec.platform];
+  const W = screenSpec.w || (preset ? preset[0] : 390);
+  const H = screenSpec.h || (preset ? preset[1] : 844);
+  const isWide = W >= 1000;
+  const pad = isWide ? 48 : 24;
   let y = pad + 28;
   const els = [];
 
-  els.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="${screenSpec.platform === 'web' ? 12 : 36}" fill="${T['bg/app']}" />`);
+  els.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="${isWide ? 12 : 36}" fill="${T['bg/app']}" />`);
   els.push(`<text x="${pad}" y="${y}" font-family="${esc(themeCfg.font || 'Inter')}, sans-serif" font-size="22" font-weight="700" fill="${T['text/primary']}">${esc(screenSpec.title || screenSpec.name || 'Screen')}</text>`);
   y += 28;
 
@@ -80,4 +93,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { renderScreenSvg, exportSvgScreens };
+module.exports = { renderScreenSvg, exportSvgScreens, SVG_PRESETS };
