@@ -285,6 +285,7 @@ async function main() {
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', '01-home.svg'), 'utf8').includes('<svg'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', 'flow-map.svg'), 'utf8').includes('marker id="arrow"'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'button-primary.svg'), 'utf8').includes('<svg'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'wallet-balance-card.svg'), 'utf8').includes('$4,820.50'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'pricing-card.svg'), 'utf8').includes('Pro Plan'));
