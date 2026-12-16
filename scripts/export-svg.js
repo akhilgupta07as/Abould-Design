@@ -19,8 +19,9 @@ const SVG_PRESETS = {
   playstore: [1080, 1920]
 };
 
-function renderScreenSvg(screenSpec, themeCfg = {}) {
-  const T = buildTokens(themeCfg).light;
+function renderScreenSvg(screenSpec, themeCfg = {}, mode = 'light') {
+  const tokens = buildTokens(themeCfg);
+  const T = mode === 'dark' ? tokens.dark : tokens.light;
   const preset = SVG_PRESETS[screenSpec.preset || screenSpec.platform];
   const W = screenSpec.w || (preset ? preset[0] : 390);
   const H = screenSpec.h || (preset ? preset[1] : 844);
@@ -64,15 +65,26 @@ function renderScreenSvg(screenSpec, themeCfg = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n  ${els.join('\n  ')}\n</svg>\n`;
 }
 
-function exportSvgScreens(spec, outDir) {
+function exportSvgScreens(spec, outDir, options = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   const files = [];
+  const mode = options.mode || 'light';
   (spec.screens || []).forEach((s, i) => {
     const slug = String(s.name || 'screen-' + (i + 1)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const p = path.join(outDir, `${String(i + 1).padStart(2, '0')}-${slug}.svg`);
-    fs.writeFileSync(p, renderScreenSvg(s, spec.theme || {}));
+    fs.writeFileSync(p, renderScreenSvg(s, spec.theme || {}, mode));
     files.push(p);
   });
+  if (options.bothModes) {
+    const darkDir = path.join(outDir, 'dark');
+    fs.mkdirSync(darkDir, { recursive: true });
+    (spec.screens || []).forEach((s, i) => {
+      const slug = String(s.name || 'screen-' + (i + 1)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const p = path.join(darkDir, `${String(i + 1).padStart(2, '0')}-${slug}.svg`);
+      fs.writeFileSync(p, renderScreenSvg(s, spec.theme || {}, 'dark'));
+      files.push(p);
+    });
+  }
   return files;
 }
 

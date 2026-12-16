@@ -13,6 +13,7 @@ const { renderHtmlPreview } = require('./export-html.js');
 const { lintSpec } = require('./lint-spec.js');
 const { runLocalPreflight } = require('./preflight-local.js');
 const { exportSvgScreens, SVG_PRESETS } = require('./export-svg.js');
+const { auditLocal } = require('./audit-local.js');
 
 const ROOT = __dirname;
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
@@ -121,7 +122,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js', 'export-svg.js', 'export-flutter.js', 'export-components-svg.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js', 'export-svg.js', 'export-flutter.js', 'export-components-svg.js', 'audit-local.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -285,8 +286,16 @@ async function main() {
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', '01-home.svg'), 'utf8').includes('<svg'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', 'dark', '01-home.svg'), 'utf8').includes('<svg'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', 'flow-map.svg'), 'utf8').includes('marker id="arrow"'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'button-primary.svg'), 'utf8').includes('<svg'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'dark', 'button-primary.svg'), 'utf8').includes('<svg'));
+
+      const goodAudit = auditLocal({ theme: { brand: '#014D40' }, screens: [{ name: 'Home', blocks: [{ type: 'cta', label: 'Go', h: 48 }] }] });
+      assert.strictEqual(goodAudit.pass, true);
+      const badAudit = auditLocal({ theme: { brand: '#014D40' }, screens: [{ name: 'Home', blocks: [{ type: 'cta', label: 'Tiny', h: 24, to: 'Missing' }] }] });
+      assert.strictEqual(badAudit.pass, false);
+      assert.ok(badAudit.errorCount >= 2);
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'wallet-balance-card.svg'), 'utf8').includes('$4,820.50'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'pricing-card.svg'), 'utf8').includes('Pro Plan'));
       assert.deepStrictEqual(SVG_PRESETS.instagram, [1080, 1080]);

@@ -13,12 +13,14 @@ const { exportCodeFiles } = require('./export-code.js');
 const { exportSvgScreens, exportFlowMapSvg } = require('./export-svg.js');
 const { exportFlutterFiles } = require('./export-flutter.js');
 const { exportSvgComponents } = require('./export-components-svg.js');
+const { auditLocal } = require('./audit-local.js');
 
 function runLocalPreflight(inPath, outDir) {
   const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
   const lint = lintSpec(spec);
-  if (!lint.pass) {
-    return { ok: false, lint, files: [] };
+  const audit = auditLocal(spec);
+  if (!lint.pass || !audit.pass) {
+    return { ok: false, lint, audit, files: [] };
   }
   fs.mkdirSync(outDir, { recursive: true });
   const tok = exportTokenFiles(spec.theme || {}, outDir);
@@ -28,12 +30,13 @@ function runLocalPreflight(inPath, outDir) {
   fs.writeFileSync(devDocPath, generateDevHandoff(spec));
   const code = exportCodeFiles(spec, outDir);
   const fl = exportFlutterFiles(spec, outDir);
-  const svgs = exportSvgScreens(spec, path.join(outDir, 'svg'));
+  const svgs = exportSvgScreens(spec, path.join(outDir, 'svg'), { bothModes: true });
   const flowMap = exportFlowMapSvg(spec, path.join(outDir, 'svg', 'flow-map.svg'));
-  const compSvgs = exportSvgComponents(spec.theme || {}, path.join(outDir, 'components-svg'));
+  const compSvgs = exportSvgComponents(spec.theme || {}, path.join(outDir, 'components-svg'), { bothModes: true });
   return {
     ok: true,
     lint,
+    audit,
     files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath, devDocPath, code.tsxPath, fl.dartWidgetsPath, flowMap, ...svgs, ...compSvgs]
   };
 }

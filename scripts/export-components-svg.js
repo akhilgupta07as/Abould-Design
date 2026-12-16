@@ -8,8 +8,9 @@ const { buildTokens } = require('./export-tokens.js');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function buildUniversalSvgComponents(themeCfg = {}) {
-  const T = buildTokens(themeCfg).light;
+function buildUniversalSvgComponents(themeCfg = {}, mode = 'light') {
+  const tokens = buildTokens(themeCfg);
+  const T = mode === 'dark' ? tokens.dark : tokens.light;
   const f = esc(themeCfg.font || 'Inter');
   const wrap = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n  ${body}\n</svg>\n`;
   const txt = (x, y, s, sz = 14, col = T['text/primary'], wt = 400, extra = '') =>
@@ -89,14 +90,23 @@ function buildUniversalSvgComponents(themeCfg = {}) {
   };
 }
 
-function exportSvgComponents(themeCfg = {}, outDir = 'components-svg') {
+function exportSvgComponents(themeCfg = {}, outDir = 'components-svg', options = {}) {
   fs.mkdirSync(outDir, { recursive: true });
-  const map = buildUniversalSvgComponents(themeCfg);
+  const map = buildUniversalSvgComponents(themeCfg, options.mode || 'light');
   const files = [];
   for (const [name, svg] of Object.entries(map)) {
     const p = path.join(outDir, name);
     fs.writeFileSync(p, svg);
     files.push(p);
+  }
+  if (options.bothModes) {
+    const darkDir = path.join(outDir, 'dark');
+    fs.mkdirSync(darkDir, { recursive: true });
+    for (const [name, svg] of Object.entries(buildUniversalSvgComponents(themeCfg, 'dark'))) {
+      const p = path.join(darkDir, name);
+      fs.writeFileSync(p, svg);
+      files.push(p);
+    }
   }
   return files;
 }

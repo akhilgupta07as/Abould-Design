@@ -30,7 +30,7 @@ The team's own sets and past results are in `house/calibration-set.md`, if prese
 ## Concrete scoring anchors by platform (2.5 vs 4.2)
 
 Use these to anchor `abould-visual-judge` across all three product types:
-
+ 
 | Platform | ~2.5 (Fail — looks template/unfinished) | ~4.2 (Pass — shippable craft) |
 |---|---|---|
 | **Mobile App** | Stack of identical white cards; raw squares for nav icons; primary CTA floating mid-scroll or competing with a second primary; ~200 px empty bottom void; social login above main CTA. | Clear single focal hero (ring/chart/card); crisp `Icon/*` vector icons; sticky bottom CTA bar; varied list row density; consistent spacing scale; social buttons below main CTA. |
