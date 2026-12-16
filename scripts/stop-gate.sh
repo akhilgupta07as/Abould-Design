@@ -26,6 +26,7 @@ PROFILES = {
     "strict": {"minStreak": 2, "minVisual": 3.7, "requirePrototype": True},
     "fast": {"minStreak": 1, "minVisual": 3.4, "requirePrototype": True},
     "starter": {"minStreak": 1, "minVisual": 3.4, "requirePrototype": False},
+    "eco": {"minStreak": 1, "minVisual": 3.3, "requirePrototype": False},
 }
 profile = st.get("profile") if st.get("profile") in PROFILES else "strict"
 cfg = PROFILES[profile]

@@ -359,11 +359,13 @@ async function main() {
       `await cartCheckoutPattern(p);\n` +
       `await chatThreadPattern(p);\n` +
       `await walletHomePattern(p, { activeTab: 'Home' });\n` +
+      `await storePreviewPattern(p, { store: 'appstore' });\n` +
+      `await storePreviewPattern(p, { store: 'play' });\n` +
       `return { screens: p.children.length, names: p.children.map(c => c.name) }; })()`,
       { figma, CFG: {} }
     );
-    assert.strictEqual(webRes.screens, 9);
-    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page', 'Tablet Split', 'Onboarding', 'Paywall', 'Cart', 'Chat', 'Wallet']);
+    assert.strictEqual(webRes.screens, 11);
+    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page', 'Tablet Split', 'Onboarding', 'Paywall', 'Cart', 'Chat', 'Wallet', 'App Store Preview', 'Play Store Preview']);
     for (const ill of ['welcome.svg', 'empty.svg', 'success.svg', 'offline.svg', 'search.svg']) {
       assert.ok(fs.readFileSync(path.join(ROOT, '..', 'assets', 'illustrations', ill), 'utf8').includes('<svg'));
     }
@@ -396,6 +398,14 @@ async function main() {
     fs.writeFileSync(stateFile, JSON.stringify({
       step: 14, profile: 'starter', auditErrors: 0, prototypeUrl: '',
       judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.5 }, ux: { passStreak: 1 } }
+    }));
+    g = checkState(stateFile, false);
+    assert.strictEqual(g.output, null);
+
+    // eco with 1 streak & 3.35 -> passes
+    fs.writeFileSync(stateFile, JSON.stringify({
+      step: 14, profile: 'eco', auditErrors: 0, prototypeUrl: '',
+      judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.35 }, ux: { passStreak: 1 } }
     }));
     g = checkState(stateFile, false);
     assert.strictEqual(g.output, null);

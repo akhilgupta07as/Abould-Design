@@ -10,7 +10,8 @@ const path = require('path');
 const PROFILES = {
   strict: { minStreak: 2, minVisual: 3.7, requirePrototype: true },
   fast: { minStreak: 1, minVisual: 3.4, requirePrototype: true },
-  starter: { minStreak: 1, minVisual: 3.4, requirePrototype: false }
+  starter: { minStreak: 1, minVisual: 3.4, requirePrototype: false },
+  eco: { minStreak: 1, minVisual: 3.3, requirePrototype: false }
 };
 
 function findLatestState(roots) {

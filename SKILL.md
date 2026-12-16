@@ -52,6 +52,7 @@ In the working folder, `plans/<project>/`: `requirement.md`, `plan.md`, `plan-re
 - `"strict"` (default): dual-mode Light & Dark, 2 consecutive passing rounds across all 3 judges, DESIGN average ≥ 3.7, wired prototype URL.
 - `"fast"`: 1 passing round per judge, DESIGN average ≥ 3.4, wired prototype URL.
 - `"starter"`: for Figma Starter (free) plans — sets `CFG.starter = true` (single-theme mode in `tokens.js`, skips second-theme duplication in `generate.js`), uses at most 3 pages via Sections (`Options & Components`, `Design & States`, `Thumbnail`), runs visual/UX iteration on local HTML previews before pushing to Figma to stay within MCP read limits, and requires 1 passing round (DESIGN ≥ 3.4).
+- `"eco"`: lowest AI & Figma credit mode — batches screens in single `use_figma` calls via `patterns.js`, skips Pilot Gate on small apps (<10 screens), uses `node.screenshot()` inside `use_figma`, runs `preflight-local.js` first, and requires 1 passing review round (DESIGN ≥ 3.3).
 
 **Cross-platform gate:** When running outside Claude Code or on Windows where `Stop` hooks do not fire automatically, run `node scripts/stop-gate.js --state plans/<project>/state.json` before finishing.
 
@@ -118,7 +119,7 @@ A screen passes only if nothing that blocks is left: one evidenced fail stands, 
 - Audit: zero errors. Defect, visual (DESIGN 3.7 or more, and DEFECTS) and UX results all PASS, two rounds in a row.
 - `handoff.md` lists the HUMAN checks from checks.md that still need a person.
 - Main flows, interactive components (`Toggle`, `Checkbox`, `Radio`, `Chip` `CHANGE_TO` transitions), and in-screen `microAnimations` (timed splash/loading `AFTER_DELAY`, dialog/sheet `OPEN_OVERLAY`) wired using [scripts/prototype.js](scripts/prototype.js) (`tabMap`, `wireBack`, `flows`, and `start` frame). Then run `audit.js` once more with `checkLinks:true`: every button leads somewhere.
-- Components page, and a thumbnail set as the file cover (`figma.setFileThumbnailNodeAsync`). Store previews only if asked.
+- Components page, and a thumbnail set as the file cover (`figma.setFileThumbnailNodeAsync`). Store previews (App Store & Play Store via `storePreviewPattern` in `scripts/patterns.js`) only if asked.
 - `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items. Also export developer tokens (`tokens.css`, `tailwind.tokens.json`, `tokens.ts`, `theme.dart`) via `node scripts/export-tokens.js --brand "<hex>" --font "<font>" --out plans/<project>` and the detailed developer spec (`handoff-dev.md`: screen/route map, typography/spacing/radius scales, component inventory, prototype flows, and implementation checklist) via `node scripts/export-handoff.js`.
 - Tell the user in a few lines, with screenshots as proof.
 

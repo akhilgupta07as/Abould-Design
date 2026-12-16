@@ -381,3 +381,28 @@ const walletHomePattern = async (parent, o = {}) => {
   }
   return s;
 };
+
+// 14. App Store / Play Store Promotional Screenshot Frame (1290x2796 App Store, 1080x1920 Play Store).
+const storePreviewPattern = async (parent, o = {}) => {
+  const isPlay = o.store === 'play';
+  const W = o.w || (isPlay ? 1080 : 1290), H = o.h || (isPlay ? 1920 : 2796);
+  const s = screen(parent, o.name || (isPlay ? 'Play Store Preview' : 'App Store Preview'), W, H, 'accent/primary');
+  const head = box(s, 'Copy', { gap: 16, px: 72, py: 80, cross: 'CENTER', w: 'fill' });
+  await text(head, o.headline || 'Track every goal effortlessly', 'Web/Display', 'text/on-accent', { fill: true, center: true });
+  await text(head, o.subhead || 'Fast, private, and built for daily clarity.', 'Web/H2', 'text/on-accent', { fill: true, center: true });
+
+  const stage = box(s, 'Device stage', { px: 80, py: 24, cross: 'CENTER', main: 'MAX', w: 'fill', h: 'fill' });
+  const bezel = box(stage, 'Device bezel', { p: 24, r: 64, bg: 'bg/card', line: true, w: Math.round(W * 0.78), h: Math.round(H * 0.72) });
+  await shadow(bezel, 'Float');
+  if (o.previewScreen && o.previewScreen.clone) {
+    const k = o.previewScreen.clone();
+    bezel.appendChild(k);
+    k.layoutSizingHorizontal = 'FILL';
+    k.layoutSizingVertical = 'FILL';
+  } else {
+    const mock = box(bezel, 'Screen preview', { gap: 16, p: 24, r: 44, bg: 'bg/app', w: 'fill', h: 'fill' });
+    await text(mock, o.screenTitle || 'Today Overview', 'Mobile/H1', 'text/primary', { fill: true });
+    await chartBars(mock, [{ label: 'Mon', value: 40 }, { label: 'Tue', value: 65 }, { label: 'Wed', value: 90, active: true }], { title: 'Progress', period: 'This week', h: 160 });
+  }
+  return s;
+};
