@@ -204,7 +204,7 @@ async function main() {
       return { s1: s1.id, s2: s2.id };
     `;
     await vm.runInNewContext(
-      `(async () => { const CFG = { font: 'Inter' };\n${read('lib.js')}\n${buildAndWire}\nawait barChart(s1, [{ label: 'Mon', value: 40 }, { label: 'Tue', value: 80, active: true }], { title: 'Steps', period: 'This week' });\nawait donutRing(s1, 72, { value: '72%', caption: 'Goal' });\n})()`,
+      `(async () => { const CFG = { font: 'Inter' };\n${read('lib.js')}\n${buildAndWire}\nawait chartBars(s1, [{ label: 'Mon', value: 40 }, { label: 'Tue', value: 80, active: true }], { title: 'Steps', period: 'This week' });\nawait donutRing(s1, 72, { value: '72%', caption: 'Goal' });\n})()`,
       { figma, CFG: {} }
     );
     const protoRes = await vm.runInNewContext(
@@ -304,7 +304,35 @@ async function main() {
     console.log('PASS: patterns.js, RTL mirroring, and lint-spec.js');
   }
 
-  // 11. stop-gate.js profiles (strict, fast, starter)
+  // 11. Web / Admin / Website patterns (dashboardPattern, webTablePattern, landingPagePattern) + admin.js
+  {
+    const figma = makeMockFigma({ allowMultiMode: true });
+    const asset = name => fs.readFileSync(path.join(ROOT, '..', 'assets', name), 'utf8');
+    await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40' }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    await vm.runInNewContext(
+      runFigmaScript({
+        font: 'Inter',
+        googleSvg: asset('google-g.svg'),
+        appleSvg: asset('apple.svg'),
+        nav: [['Main', [['Overview', 'home'], ['Items', 'list']]]]
+      }, ['lib.js', 'components.js']),
+      { figma, CFG: {} }
+    );
+    const webRes = await vm.runInNewContext(
+      `(async () => { const CFG = { font: 'Inter', radius: { sm: 8, md: 12, lg: 16, xl: 24 } };\n${read('lib.js')}\n${read('admin.js')}\n${read('patterns.js')}\n` +
+      `const p = await page('Web');\n` +
+      `await dashboardPattern(p);\n` +
+      `await webTablePattern(p);\n` +
+      `await landingPagePattern(p);\n` +
+      `return { screens: p.children.length, names: p.children.map(c => c.name) }; })()`,
+      { figma, CFG: {} }
+    );
+    assert.strictEqual(webRes.screens, 3);
+    assert.deepStrictEqual(webRes.names, ['Overview', 'List', 'Landing Page']);
+    console.log('PASS: Web, Admin, and Website patterns with admin.js');
+  }
+
+  // 12. stop-gate.js profiles (strict, fast, starter)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abould-gate-'));
   try {
     const stateFile = path.join(tmp, 'state.json');

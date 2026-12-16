@@ -135,7 +135,7 @@ const gradient = (node, fromHex, toHex, angleDeg = 135, fromAlpha = 1, toAlpha =
 };
 // Labelled vertical bar chart (passes H6 / audit chart-label rules).
 // data: [{ label, value }], o: { title, period, max, h, barW, stylePrefix }
-const barChart = async (parent, data, o = {}) => {
+const chartBars = async (parent, data, o = {}) => {
   const pf = o.stylePrefix || (parent.width && parent.width >= 600 ? 'Web' : 'Mobile');
   const card = box(parent, o.name || 'Chart ' + (o.title || 'Trend'), { gap: 12, p: 16, r: 16, bg: 'bg/card', line: true, w: o.w || 'fill' });
   const head = box(card, 'chart header', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });

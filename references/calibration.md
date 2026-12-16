@@ -26,3 +26,13 @@ The team's own sets and past results are in `house/calibration-set.md`, if prese
 - DEFECTS: all 8 had hard fails, approved ones included, and the ones spot-checked were real (a clipped row, counts that disagree).
 - What this means: hard fails and redesign briefs are dependable; the DESIGN score does not yet track the owner's taste.
 - Owner's decision after this run: the bar is DESIGN average 3.7 or more with no dimension under 3 (set to 4.0 first, then 3.7). On the run above, 0 of 5 approved and 0 of 3 rejected screens reach 3.7. Expect long fix loops and possibly NOT FINAL. Re-run this calibration after any rubric or model change.
+
+## Concrete scoring anchors by platform (2.5 vs 4.2)
+
+Use these to anchor `abould-visual-judge` across all three product types:
+
+| Platform | ~2.5 (Fail — looks template/unfinished) | ~4.2 (Pass — shippable craft) |
+|---|---|---|
+| **Mobile App** | Stack of identical white cards; raw squares for nav icons; primary CTA floating mid-scroll or competing with a second primary; ~200 px empty bottom void; social login above main CTA. | Clear single focal hero (ring/chart/card); crisp `Icon/*` vector icons; sticky bottom CTA bar; varied list row density; consistent spacing scale; social buttons below main CTA. |
+| **Web / Admin Console** | 4 identical KPI cards + stretched table with >30% blank middle; unlabelled sparkline; copied numbers across rows; no back/breadcrumb on detail view; solid red delete button outside dialog. | Sidebar + page header with breadcrumb & status; 3–4 KPIs with period + delta; labelled chart (`barChart`); table sized to content with quiet row actions; clear work queue on Overview. |
+| **Marketing Website** | Centred headline over 6 identical gradient icon boxes; no real product visual; weak contrast on hero photo; missing legal footer. | Split hero with headline, single primary CTA, and elevated product/chart visual; varied section rhythm; readable 45–90 char line length; clean legal footer (`Privacy`, `Terms`). |
