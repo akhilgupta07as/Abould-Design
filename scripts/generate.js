@@ -44,7 +44,8 @@ if (CFG.action === 'state') {
   await layout(p); return { id: s.id, name: s.name };
 }
 if (CFG.action === 'theme') {
-  const mode = col.modes.find(m => m.name === CFG.mode), made = [];
+  const mode = col && col.modes.find(m => m.name === CFG.mode), made = [];
+  if (!mode) return { skipped: true, reason: 'Mode "' + CFG.mode + '" unavailable (single-mode collection / Starter plan)' };
   for (const name of CFG.pages) {
     const src = await page(name), outName = name + ' — ' + CFG.mode;
     const old = figma.root.children.find(p => p.name === outName); if (old) { await old.loadAsync(); for (const c of [...old.children]) c.remove(); }

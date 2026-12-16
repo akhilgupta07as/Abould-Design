@@ -7,7 +7,10 @@ const ICONS = {
   bell: 'M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4', heart: 'M12 20S3 15 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 15 12 20 12 20Z', back: 'M15 5l-7 7 7 7', chevron: 'M9 5l7 7-7 7', plus: 'M12 5v14M5 12h14', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12l5 5 9-10',
   calendar: 'M4 6h16v15H4ZM4 11h16M8 3v5M16 3v5', clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l4 2', chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2', grid: 'M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z', list: 'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
   settings: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4', edit: 'M4 20l4-1L19 8l-3-3L5 16ZM14 7l3 3', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', location: 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11ZM12 8a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
-  cart: 'M3 4h2l2 12h11l2-8H6M9 20h1M17 20h1', card: 'M3 6h18v12H3ZM3 10h18M7 15h4', phone: 'M6 3h4l2 5-3 2c1 2.500 3 4.500 5 5.500l2-3 5 2v4c0 1.500-1 2.500-2.500 2.500C10 21 3 14 3 5.500 3 4 4.500 3 6 3Z', mail: 'M3 6h18v12H3ZM3 7l9 7 9-7', lock: 'M6 11h12v10H6ZM8 11V8a4 4 0 0 1 8 0v3', star: 'M12 3l2.800 6 6.200 .800-4.500 4.300 1.200 6.200L12 17l-5.700 3.300 1.200-6.200L3 9.800 9.200 9Z', info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7v1', alert: 'M12 3l10 18H2ZM12 10v5M12 18v.500', offline: 'M3 3l18 18M5 12c2-2 4-3 7-3M2 9c3-3 6-4 10-4s7 1 10 4M9 16c2-1.500 4-1.500 6 0', image: 'M3 5h18v14H3ZM3 16l5-5 5 5 3-3 5 5'
+  cart: 'M3 4h2l2 12h11l2-8H6M9 20h1M17 20h1', card: 'M3 6h18v12H3ZM3 10h18M7 15h4', phone: 'M6 3h4l2 5-3 2c1 2.500 3 4.500 5 5.500l2-3 5 2v4c0 1.500-1 2.500-2.500 2.500C10 21 3 14 3 5.500 3 4 4.500 3 6 3Z', mail: 'M3 6h18v12H3ZM3 7l9 7 9-7', lock: 'M6 11h12v10H6ZM8 11V8a4 4 0 0 1 8 0v3', star: 'M12 3l2.800 6 6.200 .800-4.500 4.300 1.200 6.200L12 17l-5.700 3.300 1.200-6.200L3 9.800 9.200 9Z', info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7v1', alert: 'M12 3l10 18H2ZM12 10v5M12 18v.500', offline: 'M3 3l18 18M5 12c2-2 4-3 7-3M2 9c3-3 6-4 10-4s7 1 10 4M9 16c2-1.500 4-1.500 6 0', image: 'M3 5h18v14H3ZM3 16l5-5 5 5 3-3 5 5',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7ZM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6', 'eye-off': 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.4 10.4 0 0 1 12 5c6 0 10 7 10 7a16.8 16.8 0 0 1-3.2 4.1M6.6 6.6C4.2 8.2 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 4.9-1.3',
+  filter: 'M3 5h18l-7 8v5l-4 2v-7L3 5Z', sort: 'M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3', share: 'M12 3v12M12 3l-4 4M12 3l4 4M5 13v6h14v-6', download: 'M12 3v12M12 15l-4-4M12 15l4-4M4 17v3h16v-3', upload: 'M12 15V3M12 3l-4 4M12 3l4 4M4 17v3h16v-3',
+  copy: 'M9 9h11v11H9ZM5 15H4V4h11v1', menu: 'M4 6h16M4 12h16M4 18h16', sun: 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'
 };
 const made = [];
 const exists = n => lib.findOne(x => (x.type === 'COMPONENT' || x.type === 'COMPONENT_SET') && x.name === n);
@@ -63,11 +66,15 @@ if (!exists('Textfield')) {
 }
 if (!exists('Social button')) {
   const G = '__GOOGLE_SVG__', A = '__APPLE_SVG__';
+  const providers = [['Google', CFG.googleSvg || G], ['Apple', CFG.appleSvg || A]];
+  if (CFG.microsoftSvg) providers.push(['Microsoft', CFG.microsoftSvg]);
+  if (CFG.githubSvg) providers.push(['GitHub', CFG.githubSvg]);
+  if (CFG.facebookSvg) providers.push(['Facebook', CFG.facebookSvg]);
   const out = [];
-  for (const [v, svg] of [['Google', CFG.googleSvg || G], ['Apple', CFG.appleSvg || A]]) {
+  for (const [v, svg] of providers) {
     if (!svg.startsWith('<svg')) throw new Error('Pass CFG.googleSvg and CFG.appleSvg from the skill assets folder');
     const c = comp('Provider=' + v, { dir: 'row', h: 48, gap: 8, r: R.md, main: 'CENTER', cross: 'CENTER', bg: 'bg/card', line: true, w: 164 });
-    const l = figma.createNodeFromSvg(svg); c.appendChild(l); l.name = 'logo'; if (v === 'Apple') recolour(l, 'text/primary');
+    const l = figma.createNodeFromSvg(svg); c.appendChild(l); l.name = 'logo'; if (v === 'Apple' || v === 'GitHub') recolour(l, 'text/primary');
     await named(c, 'label', v, 'Mobile/Title', 'text/primary'); out.push(c);
   }
   set('Social button', out, {});
@@ -154,5 +161,51 @@ if (CFG.nav && !exists('Sidebar')) {
     out.push(c);
   }
   set('Sidebar', out, {});
+}
+if (!exists('Checkbox')) {
+  const out = [];
+  for (const state of ['Unchecked', 'Checked']) {
+    const c = comp('State=' + state, { dir: 'row', gap: 12, h: 44, cross: 'CENTER' });
+    const b = box(c, 'box', { w: 20, h: 20, r: Math.min(R.sm, 6), main: 'CENTER', cross: 'CENTER', bg: state === 'Checked' ? 'accent/primary' : 'bg/card', line: state === 'Unchecked' });
+    if (state === 'Checked') await icon(b, 'check', 'text/on-accent', 14);
+    await named(c, 'label', 'Option', 'Mobile/Body', 'text/primary'); out.push(c);
+  }
+  set('Checkbox', out, { Label: 'label' });
+}
+if (!exists('Toggle')) {
+  const out = [];
+  for (const state of ['Off', 'On']) {
+    const c = comp('State=' + state, { dir: 'row', gap: 12, h: 44, cross: 'CENTER' });
+    const track = box(c, 'track', { dir: 'row', w: 48, h: 28, p: 2, r: 999, cross: 'CENTER', main: state === 'On' ? 'MAX' : 'MIN', bg: state === 'On' ? 'accent/primary' : 'bg/subtle', line: state === 'Off' });
+    box(track, 'thumb', { w: 24, h: 24, r: 999, bg: state === 'On' ? 'text/on-accent' : 'bg/card' });
+    await named(c, 'label', 'Setting', 'Mobile/Body', 'text/primary'); out.push(c);
+  }
+  set('Toggle', out, { Label: 'label' });
+}
+if (!exists('Radio')) {
+  const out = [];
+  for (const state of ['Unselected', 'Selected']) {
+    const c = comp('State=' + state, { dir: 'row', gap: 12, h: 44, cross: 'CENTER' });
+    const ring = box(c, 'ring', { w: 20, h: 20, r: 999, main: 'CENTER', cross: 'CENTER', bg: 'bg/card', line: state === 'Unselected' });
+    if (state === 'Selected') { ring.strokes = [paint('accent/primary', ring)]; ring.strokeWeight = 2; box(ring, 'dot', { w: 10, h: 10, r: 999, bg: 'accent/primary' }); }
+    await named(c, 'label', 'Choice', 'Mobile/Body', 'text/primary'); out.push(c);
+  }
+  set('Radio', out, { Label: 'label' });
+}
+if (!exists('Chip')) {
+  const out = [];
+  for (const state of ['Default', 'Selected']) {
+    const c = comp('State=' + state, { dir: 'row', px: 16, h: 36, r: 999, main: 'CENTER', cross: 'CENTER', bg: state === 'Selected' ? 'accent/soft' : 'bg/card', line: state === 'Default' });
+    await named(c, 'label', 'Filter', 'Mobile/Label', state === 'Selected' ? 'accent/text' : 'text/primary'); out.push(c);
+  }
+  set('Chip', out, { Label: 'label' });
+}
+if (!exists('Avatar')) {
+  const out = [];
+  for (const [sz, px, st] of [['SM', 32, 'Mobile/Caption'], ['MD', 40, 'Mobile/Label'], ['LG', 56, 'Mobile/H2']]) {
+    const c = comp('Size=' + sz, { w: px, h: px, r: 999, main: 'CENTER', cross: 'CENTER', bg: 'accent/soft' });
+    await named(c, 'initials', 'AL', st, 'accent/text', { center: true }); out.push(c);
+  }
+  set('Avatar', out, { Initials: 'initials' });
 }
 return { made, components: lib.children.filter(n => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET').map(n => n.name).filter(n => !n.startsWith('Icon/')) };

@@ -18,11 +18,11 @@ The user gives a requirement, then picks a colour theme and a style. Everything 
 
 ## The only times you speak to the user
 
-1. **Intake** (one message, step 2).
-2. **Colour pick** (step 5) and **style pick** (step 6). Both happen inside the chat: never make the user open Figma to choose. See "Picking in the chat" below.
+1. **Intake** (one message, step 2) — skip if the requirement already answers all intake questions.
+2. **Design Pick (Colour + Style)** (step 5) — present **6 colour themes** and **2+ structurally distinct design styles** (showing real screens of this product) in **one combined picker** in chat (plus the Figma `Options` link).
 3. **Handoff** (step 14).
 
-After the style pick the run does not stop and does not ask. Never end a turn with a question, a menu of buttons, "want me to continue?", or a recap that waits for a reply; never offer another round. A judge FAIL is not a reason to stop: fix and re-judge until the gate passes. Only `scripts/stop-gate.sh` (a Stop hook declared in this file) decides when the turn may end: it reads `state.json` and sends you back to work until the audit has zero errors, all three judges have passed two rounds in a row, no findings are open, the prototype URL is recorded and `handoff.md` exists. Record an external block (permission, usage limit, connector) as `"blocked": "<reason>"`, and then head the handoff NOT FINAL. The three allowed waits are the exception: before you ask the intake question or show the colour or style picker, set `"awaiting": "intake"`, `"colour"` or `"style"` in `state.json` (create `plans/<project>/state.json` first, before the very first question, so an older project's file is not read); the moment the answer arrives, set `"awaiting": ""` and go on. After every visual judge round record the lowest screen average in `judges.visual.average`; the gate refuses to end the run below 3.7.
+After the design pick the run does not stop and does not ask. Never end a turn with a question, a menu of buttons, "want me to continue?", or a recap that waits for a reply; never offer another round. A judge FAIL is not a reason to stop: fix and re-judge until the gate passes. Only `scripts/stop-gate.sh` (or `node scripts/stop-gate.js`) decides when the turn may end: it reads `state.json` and sends you back to work until the audit has zero errors, all required judges pass, no findings are open, the prototype URL is recorded (unless `starter` profile) and `handoff.md` exists. Record an external block (permission, usage limit, connector) as `"blocked": "<reason>"`, and then head the handoff NOT FINAL. The allowed waits are the exception: before you ask the intake question or show the combined design picker (or separate `colour`/`style` if split), set `"awaiting": "intake"`, `"design"`, `"colour"`, or `"style"` in `state.json` (create `plans/<project>/state.json` first, before the very first question, so an older project's file is not read); the moment the answer arrives, set `"awaiting": ""` and go on. After every visual judge round record the lowest screen average in `judges.visual.average`; the gate refuses to end the run below the profile bar (`3.7` for `strict`, `3.4` for `fast`/`starter`).
 
 Short progress notes in between are welcome; questions are not. Stop to ask only if the requirement cannot be understood, contradicts itself on something that changes the whole product, or an action needs the user's permission (spending AI credits they did not approve, sending or publishing anything).
 
@@ -43,14 +43,21 @@ In the working folder, `plans/<project>/`: `requirement.md`, `plan.md`, `plan-re
 `state.json` is how the work survives a closed session or a compacted context. Read it first at the start of every session; update it after every batch.
 
 ```json
-{ "step": 9, "fileKey": "", "choices": { "brand": "", "style": "", "font": "" },
+{ "step": 9, "profile": "strict", "fileKey": "", "choices": { "brand": "", "style": "", "font": "" },
   "screens": [ { "name": "Home", "platform": "mobile", "batch": 1, "nodeId": "", "status": "planned|built|audited|judged|passed" } ],
   "pilotGate": { "mobile": "pending|passed" }, "auditErrors": 0, "judges": { "defect": {"passStreak": 0}, "visual": {"passStreak": 0, "average": 0}, "ux": {"passStreak": 0} }, "prototypeUrl": "", "blocked": "", "awaiting": "", "states": [], "openFindings": [], "reviewRounds": 0 }
 ```
 
+**Profiles (`state.json` `"profile"`):**
+- `"strict"` (default): dual-mode Light & Dark, 2 consecutive passing rounds across all 3 judges, DESIGN average ≥ 3.7, wired prototype URL.
+- `"fast"`: 1 passing round per judge, DESIGN average ≥ 3.4, wired prototype URL.
+- `"starter"`: for Figma Starter (free) plans — sets `CFG.starter = true` (single-theme mode in `tokens.js`, skips second-theme duplication in `generate.js`), uses at most 3 pages via Sections (`Options & Components`, `Design & States`, `Thumbnail`), runs visual/UX iteration on local HTML previews before pushing to Figma to stay within MCP read limits, and requires 1 passing round (DESIGN ≥ 3.4).
+
+**Cross-platform gate:** When running outside Claude Code or on Windows where `Stop` hooks do not fire automatically, run `node scripts/stop-gate.js --state plans/<project>/state.json` before finishing.
+
 ## Pipeline (run in order; do not start a step before the one above has passed)
 
-**1. Preflight.** Before any planning: Figma connector present (`whoami`); an edit seat on the plan; load the Figma server's `figma-use` guidance (required before `use_figma`); create or open the file and make one test write; check that a variable collection can have two modes (light and dark need it); check web search and the Agent tool (without it nothing can be judged independently: the result is NOT FINAL). Anything missing: tell the user in one message what to connect or enable, and stop. See [references/figma-pitfalls.md](references/figma-pitfalls.md). Repeated permission prompts stall unattended runs: tell the user which tools to allow; never change their permission settings yourself.
+**1. Preflight.** Before any planning: Figma connector present (`whoami`); an edit seat on the plan; load the Figma server's `figma-use` guidance (required before `use_figma`); create or open the file and make one test write; check whether a variable collection can have two modes (if only 1 mode is allowed on a Starter plan, set `"profile": "starter"` in `state.json` and run single-theme / 3-page mode); check web search and the Agent tool (without it nothing can be judged independently: the result is NOT FINAL). Anything missing: tell the user in one message what to connect or enable, and stop. See [references/figma-pitfalls.md](references/figma-pitfalls.md). Repeated permission prompts stall unattended runs: tell the user which tools to allow; never change their permission settings yourself.
 
 **2. Intake.** Save the requirement verbatim to `requirement.md` (convert PDF, DOCX, sheets, images of notes, linked docs or Figma boards to text; list anything you could not read). Then ask ONE message containing only what the requirement does not already answer:
 - A logo file or brand colour codes, or should you suggest?
@@ -66,9 +73,12 @@ Missing answers take sensible defaults, written into the plan.
 
 **4. Verify the plan.** A different agent, `abould-plan-verifier`, gets the requirement, plan and planning.md. Fix every Blocker and Major by rewriting the plan in place (never by appending a list that overrides earlier text: it leaves contradictions). Verify again until there is no Blocker or Major, at most 3 rounds; a finding still open after that becomes an assumption listed in the handoff.
 
-**5. Colour.** Logo or codes given: use them (confirm the hex only if you read it from a picture). Otherwise `abould-color-researcher` returns 6 themes, each with light and dark values. Draw them with [scripts/previews.js](scripts/previews.js) on the `Options` page, using this product's real home screen content, and let the user pick. Screenshots taken inside tool calls may not be visible to the user: always give the Figma link to the `Options` page, and show the choices in the chat too if the client can draw them.
+**5. Colour & Style Pick (one combined choice).**
+- **Colour:** If logo or codes were given, use them. Otherwise `abould-color-researcher` returns 6 themes (light & dark values).
+- **Style:** If a reference was given, write it into `style-spec.md`. Otherwise `abould-style-researcher` returns at least 2 (up to 4) structurally distinct directions following [references/style-presentation.md](references/style-presentation.md), each with screen-by-screen recipes for this product's real screens.
+- **Present once:** Draw the colour options and style directions on the `Options` page (using [scripts/previews.js](scripts/previews.js) for colour swatches and real screens for styles) and present **both** in one combined interactive picker (or self-contained HTML) in chat so the user selects their colour theme and style in **one single reply**. (If the user asks to pick colour first, wait for colour then style.)
 
-**6. Style.** A reference given: write it into `style-spec.md` and go on. Otherwise follow [references/style-presentation.md](references/style-presentation.md): `abould-style-researcher` returns 4 directions that differ in layout structure, each with a screen-by-screen build recipe; draw every direction as 4 real screens of this product, plus the console overview and main list at desktop size if there is one, on one labelled board; give the link and let the user pick. Never offer a style as a single sketch, a name in a list, or one layout re-skinned.
+**6. Lock `style-spec.md`.** Write the selected colour theme and style direction into `style-spec.md`, updating `plan.md` if the chosen layout pattern changes any planned screen.
 
 **7. Foundations and style spec.** `abould-foundation-researcher` writes `foundations.md`. `style-spec.md` locks: preset, font, radius, card treatment, hero, navigation, imagery, one signature element, and the layout recipe for each screen type. Font: the user's, else the chosen style's, else the researcher's choice. For consoles write the console brief ([references/admin-layout.md](references/admin-layout.md)). Write `sample-data.json` ([references/sample-data.md](references/sample-data.md)) and `quality-bar.md`: the reference screens each platform will be judged against (user's reference, chosen preview, `house/` if present).
 
@@ -107,7 +117,7 @@ A screen passes only if nothing that blocks is left: one evidenced fail stands, 
 - Every planned screen and state exists, in light and dark, in device frames.
 - Audit: zero errors. Defect, visual (DESIGN 3.7 or more, and DEFECTS) and UX results all PASS, two rounds in a row.
 - `handoff.md` lists the HUMAN checks from checks.md that still need a person.
-- Main flows wired as Figma prototype links (`node.setReactionsAsync`), with the start frame set. Then run audit.js once more with `checkLinks:true`: every button leads somewhere.
+- Main flows wired as Figma prototype links using [scripts/prototype.js](scripts/prototype.js) (`tabMap`, `wireBack`, `flows`, and `start` frame). Then run `audit.js` once more with `checkLinks:true`: every button leads somewhere.
 - Components page, and a thumbnail set as the file cover (`figma.setFileThumbnailNodeAsync`). Store previews only if asked.
 - `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items.
 - Tell the user in a few lines, with screenshots as proof.

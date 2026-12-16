@@ -5,10 +5,11 @@ if (!STYLES.length) throw new Error('Font not available in Figma: ' + FAM);
 const WEIGHT = s => [s, s.replace(/([a-z])([A-Z])/, '$1 $2'), s.replace(' ', ''), 'Medium', 'Regular'].find(x => STYLES.includes(x)) || STYLES[0];
 for (const s of ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) await figma.loadFontAsync({ family: FAM, style: WEIGHT(s) });
 
-const V = {}, ST = {};
+const V = {}, ST = {}, ES = {};
 const reload = async () => {
   for (const v of await figma.variables.getLocalVariablesAsync('COLOR')) V[v.name] = v;
   for (const s of await figma.getLocalTextStylesAsync()) ST[s.name] = s;
+  for (const e of await figma.getLocalEffectStylesAsync()) ES[e.name] = e;
 };
 await reload();
 
@@ -102,4 +103,32 @@ const refresh = root => {
     if (changed) { try { d[k] = next; n++; } catch (e) {} }
   }
   return n;
+};
+// Apply an elevation effect style ('Card' | 'Float') if defined in tokens.js.
+const shadow = async (node, level = 'Card') => {
+  const s = ES['Elevation/' + level];
+  if (s && node.setEffectStyleIdAsync) await node.setEffectStyleIdAsync(s.id);
+  return node;
+};
+// Hairline 1 px divider using border/default.
+const divider = (parent, name = 'Divider') => box(parent, name, { h: 1, bg: 'border/default', w: 'fill' });
+// Progress bar: track (bg/subtle) + filled bar (accent/primary or status token).
+const progressBar = (parent, pct, o = {}) => {
+  const ratio = Math.max(0, Math.min(1, pct > 1 ? pct / 100 : pct));
+  const track = box(parent, o.name || 'Progress', { dir: 'row', h: o.h || 8, r: 999, bg: 'bg/subtle', w: o.w || 'fill' });
+  track.clipsContent = true;
+  const fillW = Math.max(4, Math.round((typeof o.width === 'number' ? o.width : 300) * ratio));
+  box(track, 'fill', { w: fillW, h: o.h || 8, r: 999, bg: o.colour || 'accent/primary' });
+  return track;
+};
+// Soft two-stop linear gradient fill (e.g. hero cards or scrims).
+const gradient = (node, fromHex, toHex, angleDeg = 135, fromAlpha = 1, toAlpha = 1) => {
+  const a = hex(fromHex), b = hex(toHex);
+  const rad = (angleDeg * Math.PI) / 180, c = Math.cos(rad), s = Math.sin(rad);
+  node.fills = [{
+    type: 'GRADIENT_LINEAR',
+    gradientTransform: [[c, s, 0.5 - 0.5 * c - 0.5 * s], [-s, c, 0.5 + 0.5 * s - 0.5 * c]],
+    gradientStops: [{ position: 0, color: Object.assign({ a: fromAlpha }, a) }, { position: 1, color: Object.assign({ a: toAlpha }, b) }]
+  }];
+  return node;
 };

@@ -35,15 +35,23 @@ if (fails.length) throw new Error('Contrast fails, adjust CFG overrides: ' + fai
 const cols = await figma.variables.getLocalVariableCollectionsAsync();
 let col = cols.find(c => c.name === 'Tokens');
 if (!col) col = figma.variables.createVariableCollection('Tokens');
-if (col.modes[0].name !== 'Light') col.renameMode(col.modes[0].modeId, 'Light');
-let dark = col.modes.find(m => m.name === 'Dark');
-if (!dark) { try { dark = { modeId: col.addMode('Dark') }; } catch (e) { throw new Error('This Figma plan allows only one variable mode. Light and dark need a paid plan.'); } }
-const lightId = col.modes[0].modeId;
+const primaryMode = CFG.primaryMode === 'dark' ? 'Dark' : 'Light';
+if (col.modes[0].name !== primaryMode) col.renameMode(col.modes[0].modeId, primaryMode);
+let dark = col.modes.find(m => m.name === 'Dark'), singleMode = !!(CFG.singleTheme || CFG.starter);
+if (!singleMode && !dark) {
+  try { dark = { modeId: col.addMode('Dark') }; }
+  catch (e) {
+    if (CFG.requireDualMode) throw new Error('This Figma plan allows only one variable mode. Light and dark need a paid plan.');
+    singleMode = true;
+  }
+}
+const primaryId = col.modes[0].modeId, primaryTokens = primaryMode === 'Dark' ? T.dark : T.light;
 for (const name of Object.keys(T.light)) {
   let v = V[name]; if (!v) v = figma.variables.createVariable(name, col, 'COLOR');
   // Transparency lives in the variable: a paint opacity is lost when a bound paint is re-applied.
   const a = name === 'bg/scrim' ? 0.55 : 1;
-  v.setValueForMode(lightId, Object.assign({ a }, hex(T.light[name]))); v.setValueForMode(dark.modeId, Object.assign({ a }, hex(T.dark[name])));
+  v.setValueForMode(primaryId, Object.assign({ a }, hex(primaryTokens[name])));
+  if (!singleMode && dark && dark.modeId !== primaryId) v.setValueForMode(dark.modeId, Object.assign({ a }, hex(T.dark[name])));
 }
 // style: [size, line, weight]
 const SCALE = {
@@ -59,4 +67,4 @@ for (const [n, y, r, a] of [['Elevation/Card', 4, 16, 0.07], ['Elevation/Float',
   let s = effects.find(e => e.name === n); if (!s) { s = figma.createEffectStyle(); s.name = n; }
   s.effects = [{ type: 'DROP_SHADOW', color: { r: 0.05, g: 0.06, b: 0.1, a }, offset: { x: 0, y }, radius: r, spread: 0, visible: true, blendMode: 'NORMAL' }];
 }
-return { tokens: T, collection: col.id };
+return { tokens: T, collection: col.id, singleMode, primaryMode };

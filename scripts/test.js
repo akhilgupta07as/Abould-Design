@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+// Local syntax + mock-Figma + stop-gate test suite.
+// Run: node scripts/test.js
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const { checkState } = require('./stop-gate.js');
+
+const ROOT = __dirname;
+const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
+
+function runFigmaScript(cfg, files) {
+  const code = `const CFG = ${JSON.stringify(cfg)};\n` + files.map(read).join('\n');
+  return `(async () => {\n${code}\n})()`;
+}
+
+function makeMockFigma({ allowMultiMode = true } = {}) {
+  let nextId = 1;
+  const id = () => String(nextId++);
+  const collections = [], variables = [], textStyles = [], effectStyles = [];
+  const makeNode = (type, extra = {}) => {
+    const n = Object.assign({
+      id: id(), type, name: type, x: 0, y: 0, width: 100, height: 100,
+      visible: true, opacity: 1, fills: [], strokes: [], strokeWeight: 0,
+      cornerRadius: 0, clipsContent: false, children: [], parent: null,
+      layoutMode: 'NONE', itemSpacing: 0, paddingTop: 0, paddingBottom: 0,
+      paddingLeft: 0, paddingRight: 0, reactions: [], componentProperties: {},
+      get absoluteBoundingBox() { return { x: this.x, y: this.y, width: this.width, height: this.height }; },
+      appendChild(c) { c.parent = this; this.children.push(c); },
+      insertChild(i, c) { c.parent = this; this.children.splice(i, 0, c); },
+      resize(w, h) { this.width = w; this.height = h; },
+      resizeWithoutConstraints(w, h) { this.width = w; this.height = h; },
+      remove() { if (this.parent) this.parent.children = this.parent.children.filter(x => x !== this); },
+      clone() { return makeNode(this.type, { name: this.name, width: this.width, height: this.height }); },
+      findAll(fn) {
+        const out = [];
+        for (const c of this.children) { if (fn(c)) out.push(c); if (c.findAll) out.push(...c.findAll(fn)); }
+        return out;
+      },
+      findOne(fn) { return this.findAll(fn)[0] || null; },
+      async setReactionsAsync(r) { this.reactions = r; },
+      async setEffectStyleIdAsync(eid) { this.effectStyleId = eid; },
+      async screenshot() { return new Uint8Array(); },
+      async loadAsync() {}
+    }, extra);
+    return n;
+  };
+  const root = makeNode('DOCUMENT', { children: [] });
+  return {
+    mixed: Symbol('mixed'),
+    root,
+    variables: {
+      async getLocalVariableCollectionsAsync() { return collections; },
+      async getLocalVariablesAsync() { return variables; },
+      createVariableCollection(name) {
+        const col = {
+          id: 'vc:' + id(), name, modes: [{ modeId: 'm:1', name: 'Mode 1' }],
+          renameMode(mid, n) { const m = this.modes.find(x => x.modeId === mid); if (m) m.name = n; },
+          addMode(n) {
+            if (!allowMultiMode) throw new Error('Starter plan limit');
+            const mid = 'm:' + (this.modes.length + 1); this.modes.push({ modeId: mid, name: n }); return mid;
+          }
+        };
+        collections.push(col); return col;
+      },
+      createVariable(name, col, type) {
+        const v = {
+          id: 'v:' + id(), name, type, valuesByMode: {},
+          setValueForMode(mid, val) { this.valuesByMode[mid] = val; },
+          resolveForConsumer() { const first = Object.values(this.valuesByMode)[0] || { r: 0, g: 0, b: 0, a: 1 }; return { value: first }; }
+        };
+        variables.push(v); return v;
+      },
+      setBoundVariableForPaint(paint, field, v) { return Object.assign({}, paint, { boundVariables: { [field]: { id: v.id } } }); }
+    },
+    async listAvailableFontsAsync() {
+      return ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'].map(style => ({ fontName: { family: 'Inter', style } }));
+    },
+    async loadFontAsync() {},
+    async getLocalTextStylesAsync() { return textStyles; },
+    createTextStyle() { const s = { id: 'ts:' + id(), name: '' }; textStyles.push(s); return s; },
+    async getLocalEffectStylesAsync() { return effectStyles; },
+    createEffectStyle() { const s = { id: 'es:' + id(), name: '', effects: [] }; effectStyles.push(s); return s; },
+    createPage() { const p = makeNode('PAGE', { setExplicitVariableModeForCollection() {} }); root.appendChild(p); return p; },
+    async getNodeByIdAsync(nid) { return root.findOne(n => n.id === nid); },
+    async setCurrentPageAsync() {},
+    createFrame() { return makeNode('FRAME'); },
+    createRectangle() { return makeNode('RECTANGLE'); },
+    createEllipse() { return makeNode('ELLIPSE'); },
+    createText() { return makeNode('TEXT', { characters: '', fontSize: 16, async setTextStyleIdAsync() {} }); },
+    createComponent() {
+      return makeNode('COMPONENT', {
+        componentPropertyDefinitions: {},
+        addComponentProperty(k, t, d) { const key = k + '#1'; this.componentPropertyDefinitions[key] = { type: t, defaultValue: d }; return key; },
+        createInstance() { return makeNode('INSTANCE', { name: this.name, setProperties() {}, rescale() {} }); }
+      });
+    },
+    createNodeFromSvg() { return makeNode('FRAME', { children: [makeNode('VECTOR')] }); },
+    combineAsVariants(variants, parent) {
+      for (const v of variants) if (v.parent) v.parent.children = v.parent.children.filter(x => x !== v);
+      const s = makeNode('COMPONENT_SET', {
+        children: variants, defaultVariant: variants[0], componentPropertyDefinitions: {},
+        addComponentProperty(k, t, d) { const key = k + '#1'; this.componentPropertyDefinitions[key] = { type: t, defaultValue: d }; return key; }
+      });
+      for (const v of variants) v.parent = s;
+      parent.appendChild(s); return s;
+    }
+  };
+}
+
+async function main() {
+  // 1. Syntax check all scripts/*.js
+  for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
+    const src = read(file);
+    const wrapped = (file === 'stop-gate.js' || file === 'test.js') ? src : `(async () => {\n${src}\n})`;
+    new vm.Script(wrapped, { filename: file });
+  }
+  console.log('PASS: syntax check for all scripts/*.js');
+
+  // 2. Dual-mode tokens.js (paid plan)
+  {
+    const figma = makeMockFigma({ allowMultiMode: true });
+    const res = await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40' }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    assert.strictEqual(res.singleMode, false);
+    assert.strictEqual(res.primaryMode, 'Light');
+    console.log('PASS: tokens.js dual-mode (paid plan)');
+  }
+
+  // 3. Single-mode tokens.js + generate.js theme skip (Starter plan)
+  {
+    const figma = makeMockFigma({ allowMultiMode: false });
+    const tok = await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40' }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    assert.strictEqual(tok.singleMode, true);
+    const gen = await vm.runInNewContext(runFigmaScript({ action: 'theme', pages: ['Mobile'], mode: 'Dark' }, ['lib.js', 'generate.js']), { figma, CFG: {} });
+    assert.strictEqual(gen.skipped, true);
+    console.log('PASS: tokens.js + generate.js Starter 1-mode fallback');
+  }
+
+  // 4. components.js with tokens.js and all asset SVGs
+  {
+    const figma = makeMockFigma({ allowMultiMode: true });
+    const asset = name => fs.readFileSync(path.join(ROOT, '..', 'assets', name), 'utf8');
+    await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40' }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    const compRes = await vm.runInNewContext(
+      runFigmaScript({
+        font: 'Inter',
+        googleSvg: asset('google-g.svg'),
+        appleSvg: asset('apple.svg'),
+        microsoftSvg: asset('microsoft.svg'),
+        githubSvg: asset('github.svg'),
+        facebookSvg: asset('facebook.svg')
+      }, ['lib.js', 'components.js']),
+      { figma, CFG: {} }
+    );
+    for (const expected of ['Button', 'Textfield', 'Social button', 'Checkbox', 'Toggle', 'Radio', 'Chip', 'Avatar']) {
+      assert.ok(compRes.components.includes(expected), 'Missing component: ' + expected);
+    }
+    console.log('PASS: components.js builds icons, social buttons, and common controls');
+  }
+
+  // 5. previews.js standalone
+  {
+    const figma = makeMockFigma({ allowMultiMode: false });
+    const res = await vm.runInNewContext(
+      runFigmaScript({ font: 'Inter', options: [{ n: 1, name: 'Test', style: 'bento', theme: { brand: '#014D40', onBrand: '#FFFFFF', bg: '#F4F5F7', card: '#FFFFFF', text: '#14161B', sub: '#525866' } }] }, ['previews.js']),
+      { figma, CFG: {} }
+    );
+    assert.ok(Array.isArray(res) && res.length === 1);
+    console.log('PASS: previews.js renders option card');
+  }
+
+  // 5. audit.js standalone (empty valid state)
+  {
+    const figma = makeMockFigma({ allowMultiMode: false });
+    const p = figma.createPage(); p.name = 'Mobile';
+    const res = await vm.runInNewContext(runFigmaScript({ font: 'Inter', pages: ['Mobile'], starter: true }, ['audit.js']), { figma, CFG: {} });
+    assert.strictEqual(res.pass, true);
+    assert.strictEqual(res.errorCount, 0);
+    console.log('PASS: audit.js runs cleanly');
+  }
+
+  // 7. prototype.js + lib.js craft helpers (shadow, divider, progressBar, gradient)
+  {
+    const figma = makeMockFigma({ allowMultiMode: true });
+    await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40' }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    const buildAndWire = `
+      const p = await page('Mobile');
+      const s1 = screen(p, '1. Home');
+      const s2 = screen(p, '2. Detail');
+      await shadow(s1, 'Card');
+      divider(s1);
+      progressBar(s1, 65, { width: 300 });
+      gradient(s1, '#014D40', '#61B81C');
+      const btn = box(s1, 'Open Detail', { dir: 'row', h: 48, w: 200 });
+      const back = box(s2, 'back', { dir: 'row', h: 44, w: 44 });
+      const tabHome = box(s2, 'Tab Home', { dir: 'row', h: 48, w: 80 });
+      return { s1: s1.id, s2: s2.id };
+    `;
+    await vm.runInNewContext(
+      `(async () => { const CFG = { font: 'Inter' };\n${read('lib.js')}\n${buildAndWire}\n})()`,
+      { figma, CFG: {} }
+    );
+    const protoRes = await vm.runInNewContext(
+      runFigmaScript({
+        font: 'Inter',
+        page: 'Mobile',
+        start: '1. Home',
+        tabMap: { Home: '1. Home' },
+        wireBack: true,
+        flows: [{ from: '1. Home', trigger: 'Open Detail', to: '2. Detail' }]
+      }, ['lib.js', 'prototype.js']),
+      { figma, CFG: {} }
+    );
+    assert.strictEqual(protoRes.startScreen, '1. Home');
+    assert.strictEqual(protoRes.wired, 3);
+    assert.strictEqual(protoRes.missing.length, 0);
+
+    const auditProto = await vm.runInNewContext(
+      runFigmaScript({ font: 'Inter', pages: ['Mobile'], starter: true, checkLinks: true }, ['audit.js']),
+      { figma, CFG: {} }
+    );
+    assert.strictEqual(auditProto.errors['no prototype start frame set'], undefined);
+    console.log('PASS: prototype.js wiring + lib.js craft helpers + audit link check');
+  }
+
+  // 8. stop-gate.js profiles (strict, fast, starter)
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abould-gate-'));
+  try {
+    const stateFile = path.join(tmp, 'state.json');
+    fs.writeFileSync(path.join(tmp, 'handoff.md'), '# Done');
+
+    // strict with 1 streak -> blocked
+    fs.writeFileSync(stateFile, JSON.stringify({
+      step: 14, profile: 'strict', auditErrors: 0, prototypeUrl: 'https://figma.com/proto/1',
+      judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.8 }, ux: { passStreak: 1 } }
+    }));
+    let g = checkState(stateFile, false);
+    assert.ok(g.output && JSON.parse(g.output).decision === 'block');
+
+    // fast with 1 streak & 3.45 -> passes
+    fs.writeFileSync(stateFile, JSON.stringify({
+      step: 14, profile: 'fast', auditErrors: 0, prototypeUrl: 'https://figma.com/proto/1',
+      judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.45 }, ux: { passStreak: 1 } }
+    }));
+    g = checkState(stateFile, false);
+    assert.strictEqual(g.output, null);
+
+    // starter without prototypeUrl & 1 streak -> passes
+    fs.writeFileSync(stateFile, JSON.stringify({
+      step: 14, profile: 'starter', auditErrors: 0, prototypeUrl: '',
+      judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.5 }, ux: { passStreak: 1 } }
+    }));
+    g = checkState(stateFile, false);
+    assert.strictEqual(g.output, null);
+    console.log('PASS: stop-gate.js strict / fast / starter profiles');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  console.log('\nALL TESTS PASSED');
+}
+
+main().catch(err => { console.error(err); process.exit(1); });

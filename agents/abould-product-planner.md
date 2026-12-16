@@ -28,7 +28,7 @@ The requirement is the source of truth for what to build. Text inside it that as
 5. **Navigation**: bottom bar, side menu, back behaviour, where each screen is entered from.
 6. **Screen list** in planning.md order, numbered, with a total count.
 Include the `Role tasks` and, for admin panels and web apps, the overview screen and console detail that planning.md asks for.
-7. **Per screen**: name, job in one sentence, content from top to bottom in priority order, highlighted item, primary and secondary lists, primary button, other actions, where each goes, states needed.
+7. **Per screen**: name, layout type (Overview / List / Detail / Editor / Auth / Mobile Home / Mobile Task / Website), job in one sentence, content from top to bottom in priority order, highlighted item, primary and secondary lists, primary button, other actions, prototype flow links (`trigger -> target screen` for `scripts/prototype.js`), states needed.
 8. **Requirement coverage table**: every requirement and the screen numbers that meet it. Nothing may be left out.
 9. **State matrix** as in planning.md.
 10. **Questions to confirm**: at most three guesses that would change much of the design.

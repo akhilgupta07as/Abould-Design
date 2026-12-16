@@ -112,7 +112,7 @@ for (const name of CFG.pages) {
   const ctas = {};
   for (const s of screens) {
     found.push(s.name); const sb = s.absoluteBoundingBox;
-    if (!/^(iPhone|Browser) · /.test(s.parent.name)) add(errors, 'screen without device frame', s);
+    if (!CFG.starter && !CFG.skipFrameCheck && !/^(iPhone|Browser) · /.test(s.parent.name)) add(errors, 'screen without device frame', s);
     const all = s.findAll(n => { let a = n; while (a !== s) { if (a.visible === false) return false; a = a.parent; } return true; });
     fingerprint += all.length;
     let lowest = 0, primaries = 0; const logos = new Map();
@@ -223,6 +223,7 @@ for (const name of CFG.pages) {
 }
 if (CFG.checkLinks) for (const name of CFG.pages) {
   const p = figma.root.children.find(x => x.name === name); if (!p) continue;
+  if (!/ — (Light|Dark)$/.test(name) && !(p.flowStartingPoints && p.flowStartingPoints.length)) add(errors, 'no prototype start frame set', null, name);
   const targets = new Set((p.flowStartingPoints || []).map(f => f.nodeId));
   for (const n of p.findAll(x => x.reactions && x.reactions.length)) for (const r of n.reactions) for (const a of r.actions || (r.action ? [r.action] : [])) if (a && a.destinationId) targets.add(a.destinationId);
   for (const f of p.findAll(x => x.type === 'FRAME' && /^(iPhone|Browser) · /.test(x.name))) if (!targets.has(f.id) && !f.children.some(c => targets.has(c.id))) add(warnings, 'no way to reach this screen', f, name);

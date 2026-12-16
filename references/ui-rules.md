@@ -15,9 +15,10 @@
 
 ## Nothing plain (and nothing decorative)
 - Every visual carries information: a chart has a period, unit and labels; a bar has a maximum; a number has a comparison where one exists. A sparkline or bar added only to fill space fails.
-- Each core screen has one strong visual (image, chart, ring, big number or illustration) and clear hierarchy.
+- Each core screen has one strong visual (image, chart, ring, big number or illustration) and clear hierarchy — avoid uniform "card soup" (identical stacked rectangular cards with no focal point).
 - Task screens show progress, what is next and an obvious finish. Success screens show the facts, centred.
 - Every list row has something that identifies it, a title and a line of detail. Long lists have search or filter.
+- Never use raw coloured squares or rectangles as placeholder icons: always use `Icon/*` components or vector SVGs.
 - A screen of only boxes and text where the product calls for more fails review.
 
 ## States and content

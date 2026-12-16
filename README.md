@@ -3,8 +3,8 @@
 A Claude Code skill that turns a requirement into a finished Figma design.
 
 ## You need
-- Claude Code (with agents and web search).
-- The Figma MCP connector, signed in, with an edit seat on a paid Figma plan (light and dark need two variable modes).
+- Claude Code (with agents and web search) or another agent environment with Node.js (`node scripts/stop-gate.js`).
+- The Figma MCP connector, signed in, with an edit seat. A paid Figma plan is recommended for full Light + Dark variable modes and unlimited pages; Starter plans are supported via `"profile": "starter"` (single theme, 3-page section layout, local HTML previewing).
 - Optional: Figma AI credits if it should generate photos.
 
 ## Install
