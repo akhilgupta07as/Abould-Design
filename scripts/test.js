@@ -164,7 +164,9 @@ async function main() {
       'Button', 'Textfield', 'Social button', 'Checkbox', 'Toggle', 'Radio', 'Chip', 'Avatar',
       'Search bar', 'Segmented control', 'Tabs', 'Accordion', 'Stepper', 'Pagination', 'Notification badge',
       'Product card', 'Cart item', 'Order summary', 'Chat bubble', 'Chat composer', 'Conversation row',
-      'Rating row', 'Notification row', 'Booking slot'
+      'Rating row', 'Notification row', 'Booking slot',
+      'Payment method card', 'Promo code bar', 'File upload dropzone', 'OTP code input',
+      'Social post card', 'Comment row', 'Media player bar', 'Timeline step'
     ]) {
       assert.ok(compRes.components.includes(expected), 'Missing component: ' + expected);
     }

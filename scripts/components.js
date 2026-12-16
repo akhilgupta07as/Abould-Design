@@ -374,4 +374,95 @@ if (!exists('Booking slot')) {
   }
   set('Booking slot', out, { Time: 'time', Subtitle: 'sub' });
 }
+if (!exists('Payment method card')) {
+  const out = [];
+  for (const state of ['Default', 'Selected']) {
+    const sel = state === 'Selected';
+    const c = comp('State=' + state, { dir: 'row', gap: 12, p: 14, r: R.lg, bg: sel ? 'accent/soft' : 'bg/card', line: true, cross: 'CENTER', w: 342 });
+    if (sel) { c.strokes = [paint('accent/primary', c)]; c.strokeWeight = 2; }
+    await icon(c, 'card', sel ? 'accent/text' : 'text/primary', 22);
+    const tx = box(c, 'meta', { gap: 2, w: 'fill' });
+    await named(tx, 'brand', 'Visa ending in 4242', 'Mobile/Label', 'text/primary', { fill: true });
+    await named(tx, 'expiry', 'Expires 08/28', 'Mobile/Caption', 'text/secondary', { fill: true });
+    const dot = box(c, 'radio', { w: 18, h: 18, r: 999, bg: sel ? 'accent/primary' : 'bg/card', line: !sel, main: 'CENTER', cross: 'CENTER' });
+    if (sel) await icon(dot, 'check', 'text/on-accent', 12);
+    out.push(c);
+  }
+  set('Payment method card', out, { Brand: 'brand', Expiry: 'expiry' });
+}
+if (!exists('Promo code bar')) {
+  const c = comp('Promo code bar', { dir: 'row', gap: 8, p: 6, r: R.md, bg: 'bg/card', line: true, cross: 'CENTER', w: 342 });
+  prop(c, 'Placeholder', await named(c, 'placeholder', 'Enter promo code', 'Mobile/Body S', 'text/secondary', { fill: true }));
+  const b = await use(c, 'Button', { Variant: 'Secondary' }, { Label: 'Apply' });
+  b.layoutSizingHorizontal = 'HUG'; b.resize(b.width, 40); place(c);
+}
+if (!exists('File upload dropzone')) {
+  const c = comp('File upload dropzone', { gap: 8, p: 24, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', main: 'CENTER', w: 342 });
+  c.dashPattern = [6, 4];
+  const ic = box(c, 'icon', { w: 44, h: 44, r: 999, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(ic, 'upload', 'accent/text', 20);
+  prop(c, 'Title', await named(c, 'title', 'Tap to upload file', 'Mobile/Title', 'text/primary', { fill: true, center: true }));
+  prop(c, 'Hint', await named(c, 'hint', 'PNG, JPG or PDF up to 10 MB', 'Mobile/Caption', 'text/secondary', { fill: true, center: true }));
+  place(c);
+}
+if (!exists('OTP code input')) {
+  const c = comp('OTP code input', { dir: 'row', gap: 10, main: 'CENTER', cross: 'CENTER', w: 342 });
+  for (const ch of ['4', '8', '2', '•', '•', '•']) {
+    const cell = box(c, 'cell', { w: 48, h: 56, r: R.md, bg: 'bg/card', line: true, main: 'CENTER', cross: 'CENTER' });
+    await named(cell, 'digit', ch, 'Mobile/H2', ch === '•' ? 'text/tertiary' : 'text/primary', { center: true });
+  }
+  place(c);
+}
+if (!exists('Social post card')) {
+  const c = comp('Social post card', { gap: 12, p: 16, r: R.lg, bg: 'bg/card', line: true, w: 342 });
+  const head = box(c, 'author row', { dir: 'row', gap: 10, cross: 'CENTER', w: 'fill' });
+  await use(head, 'Avatar', { Size: 'SM' }, { Initials: 'AL' });
+  const who = box(head, 'who', { gap: 0, w: 'fill' });
+  prop(c, 'Author', await named(who, 'author', 'Alex Lee', 'Mobile/Label', 'text/primary', { fill: true }));
+  prop(c, 'Time', await named(who, 'time', '15m ago', 'Mobile/Caption', 'text/tertiary', { fill: true }));
+  const media = box(c, 'media', { w: 'fill', h: 160, r: R.md, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(media, 'image', 'accent/text', 32);
+  prop(c, 'Caption', await named(c, 'caption', 'Morning routine complete.', 'Mobile/Body S', 'text/primary', { fill: true }));
+  const acts = box(c, 'actions', { dir: 'row', gap: 16, cross: 'CENTER', w: 'fill' });
+  const lk = box(acts, 'like', { dir: 'row', gap: 6, cross: 'CENTER', w: 'hug' });
+  await icon(lk, 'heart', 'text/secondary', 18);
+  prop(c, 'Likes', await named(lk, 'likes', '42', 'Mobile/Caption', 'text/secondary'));
+  await icon(acts, 'share', 'text/secondary', 18); place(c);
+}
+if (!exists('Comment row')) {
+  const c = comp('Comment row', { dir: 'row', gap: 10, p: 12, r: R.md, bg: 'bg/card', line: true, cross: 'MIN', w: 342 });
+  await use(c, 'Avatar', { Size: 'SM' }, { Initials: 'ML' });
+  const body = box(c, 'body', { gap: 4, w: 'fill' });
+  const head = box(body, 'head', { dir: 'row', main: 'SPACE_BETWEEN', w: 'fill' });
+  prop(c, 'Author', await named(head, 'author', 'Maya Lin', 'Mobile/Label', 'text/primary'));
+  prop(c, 'Time', await named(head, 'time', '5m', 'Mobile/Caption', 'text/tertiary'));
+  prop(c, 'Text', await named(body, 'text', 'Looks super clean and easy to follow.', 'Mobile/Body S', 'text/secondary', { fill: true }));
+  place(c);
+}
+if (!exists('Media player bar')) {
+  const c = comp('Media player bar', { gap: 10, p: 12, r: R.lg, bg: 'bg/card', line: true, w: 342 });
+  const top = box(c, 'row', { dir: 'row', gap: 12, cross: 'CENTER', w: 'fill' });
+  const art = box(top, 'artwork', { w: 44, h: 44, r: R.sm, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(art, 'star', 'accent/text', 20);
+  const meta = box(top, 'meta', { gap: 2, w: 'fill' });
+  prop(c, 'Title', await named(meta, 'title', 'Focus Session', 'Mobile/Label', 'text/primary', { fill: true }));
+  prop(c, 'Artist', await named(meta, 'artist', 'Daily Mix · 12:40', 'Mobile/Caption', 'text/secondary', { fill: true }));
+  const play = box(top, 'play', { w: 40, h: 40, r: 999, bg: 'accent/primary', main: 'CENTER', cross: 'CENTER' });
+  await icon(play, 'chevron', 'text/on-accent', 18);
+  progressBar(c, 45, { width: 318, h: 4 }); place(c);
+}
+if (!exists('Timeline step')) {
+  const out = [];
+  for (const state of ['Done', 'Current', 'Upcoming']) {
+    const c = comp('State=' + state, { dir: 'row', gap: 12, px: 12, py: 8, cross: 'CENTER', w: 342 });
+    const bg = state === 'Done' ? 'status/success' : (state === 'Current' ? 'accent/primary' : 'bg/subtle');
+    const dot = box(c, 'dot', { w: 24, h: 24, r: 999, bg, main: 'CENTER', cross: 'CENTER' });
+    if (state === 'Done') await icon(dot, 'check', 'text/on-accent', 14);
+    const tx = box(c, 'text', { gap: 2, w: 'fill' });
+    await named(tx, 'title', 'Order confirmed', 'Mobile/Label', state === 'Upcoming' ? 'text/secondary' : 'text/primary', { fill: true });
+    await named(tx, 'time', '10:15 AM', 'Mobile/Caption', 'text/tertiary', { fill: true });
+    out.push(c);
+  }
+  set('Timeline step', out, { Title: 'title', Time: 'time' });
+}
 return { made, components: lib.children.filter(n => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET').map(n => n.name).filter(n => !n.startsWith('Icon/')) };
