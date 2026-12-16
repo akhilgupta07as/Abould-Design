@@ -410,6 +410,11 @@ async function main() {
     g = checkState(stateFile, false);
     assert.strictEqual(g.output, null);
 
+    // awaiting: "plan" pauses the gate cleanly for user confirmation
+    fs.writeFileSync(stateFile, JSON.stringify({ step: 4, awaiting: 'plan', auditErrors: 1 }));
+    g = checkState(stateFile, false);
+    assert.strictEqual(g.output, null);
+
     // regression detection
     fs.writeFileSync(stateFile, JSON.stringify({
       step: 14, profile: 'fast', auditErrors: 0, prototypeUrl: 'https://figma.com/proto/1', reviewRounds: 2,

@@ -20,7 +20,7 @@ path = max(files, key=os.path.getmtime)
 try: st = json.load(open(path))
 except Exception: sys.exit(0)
 if st.get("blocked"): sys.exit(0)                # external block: handoff says NOT FINAL
-if st.get("awaiting"): sys.exit(0)               # waiting for the user's intake answer, colour pick or style pick
+if st.get("awaiting"): sys.exit(0)               # waiting for the user's intake answer, plan confirmation, or design pick
 folder = os.path.dirname(path)
 PROFILES = {
     "strict": {"minStreak": 2, "minVisual": 3.7, "requirePrototype": True},
