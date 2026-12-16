@@ -12,6 +12,7 @@ const { generateDevHandoff } = require('./export-handoff.js');
 const { exportCodeFiles } = require('./export-code.js');
 const { exportSvgScreens } = require('./export-svg.js');
 const { exportFlutterFiles } = require('./export-flutter.js');
+const { exportSvgComponents } = require('./export-components-svg.js');
 
 function runLocalPreflight(inPath, outDir) {
   const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
@@ -28,10 +29,11 @@ function runLocalPreflight(inPath, outDir) {
   const code = exportCodeFiles(spec, outDir);
   const fl = exportFlutterFiles(spec, outDir);
   const svgs = exportSvgScreens(spec, path.join(outDir, 'svg'));
+  const compSvgs = exportSvgComponents(spec.theme || {}, path.join(outDir, 'components-svg'));
   return {
     ok: true,
     lint,
-    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath, devDocPath, code.tsxPath, fl.dartWidgetsPath, ...svgs]
+    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath, devDocPath, code.tsxPath, fl.dartWidgetsPath, ...svgs, ...compSvgs]
   };
 }
 

@@ -121,7 +121,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js', 'export-svg.js', 'export-flutter.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js', 'export-code.js', 'export-svg.js', 'export-flutter.js', 'export-components-svg.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -281,10 +281,12 @@ async function main() {
       }));
       const pre = runLocalPreflight(specFile, tmpOut);
       assert.strictEqual(pre.ok, true);
-      assert.strictEqual(pre.files.length, 9);
+      assert.strictEqual(pre.files.length, 21);
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', '01-home.svg'), 'utf8').includes('<svg'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'button-primary.svg'), 'utf8').includes('<svg'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'pricing-card.svg'), 'utf8').includes('Pro Plan'));
       assert.deepStrictEqual(SVG_PRESETS.instagram, [1080, 1080]);
       const canvaSvgs = exportSvgScreens({ theme: { brand: '#014D40' }, screens: [{ name: 'Promo', preset: 'presentation', blocks: [{ type: 'hero', label: 'Launch', value: 'v3.0' }] }] }, path.join(tmpOut, 'canva'));
       assert.ok(fs.readFileSync(canvaSvgs[0], 'utf8').includes('width="1920" height="1080"'));
