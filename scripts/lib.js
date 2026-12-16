@@ -72,10 +72,20 @@ const text = async (parent, chars, style, colour = 'text/primary', o = {}) => {
   else if (CFG.rtl && !o.ltr) t.textAlignHorizontal = 'RIGHT';
   return t;
 };
+const COMP_CACHE = {};
 const component = async name => {
-  const p = await page('Components');
-  const c = p.findOne(n => (n.type === 'COMPONENT' || n.type === 'COMPONENT_SET') && n.name === name);
-  if (!c) throw new Error('Component not built yet: ' + name); return c;
+  if (COMP_CACHE[name]) return COMP_CACHE[name];
+  for (const pgName of ['Components', 'Design System']) {
+    const pg = figma.root.children.find(x => x.name === pgName);
+    if (!pg) continue;
+    await pg.loadAsync();
+    for (const n of pg.findAll(x => x.type === 'COMPONENT' || x.type === 'COMPONENT_SET')) {
+      COMP_CACHE[n.name] = n;
+    }
+  }
+  const c = COMP_CACHE[name];
+  if (!c) throw new Error('Component not built yet: ' + name);
+  return c;
 };
 // use(parent, 'Button', {Variant:'Primary'}, {Label:'Save'})
 const use = async (parent, name, variant = {}, props = {}) => {

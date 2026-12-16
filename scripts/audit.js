@@ -30,9 +30,9 @@ const behind = (n, screen, fg) => {
   return { r: 1, g: 1, b: 1 };
 };
 // True when a full-screen scrim is painted above the node, so the node is dimmed behind a dialog or sheet.
-const under = (n, scrim) => {
-  const path = x => { const out = []; for (; x && x.type !== 'PAGE'; x = x.parent) out.unshift(x); return out; };
-  const a = path(n), b = path(scrim); let i = 0; while (i < a.length && a[i] === b[i]) i++;
+const nodePath = x => { const out = []; for (; x && x.type !== 'PAGE'; x = x.parent) out.unshift(x); return out; };
+const underPath = (a, b) => {
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
   return i > 0 && i < a.length && i < b.length && a[i - 1].children.indexOf(a[i]) < a[i - 1].children.indexOf(b[i]);
 };
 const fade = (n, screen) => { let o = 1; for (let a = n; a && a !== screen; a = a.parent) if (a.opacity !== undefined) o *= a.opacity; return o; };
@@ -118,7 +118,8 @@ for (const name of CFG.pages) {
     let lowest = 0, primaries = 0; const logos = new Map();
     const scrims = all.filter(n => n.name === 'Scrim' && n.absoluteBoundingBox && n.absoluteBoundingBox.width >= sb.width * 0.9 && n.absoluteBoundingBox.height >= sb.height * 0.9);
     consoleChecks(s, all, scrims.length > 0);
-    const dimmed = n => scrims.some(x => under(n, x));
+    const scrimPaths = scrims.map(nodePath);
+    const dimmed = n => { if (!scrimPaths.length) return false; const p = nodePath(n); return scrimPaths.some(sp => underPath(p, sp)); };
     // Text on text, and components partly covering each other.
     for (const box of [s, ...all]) {
       if (!box.children || box.type === 'BOOLEAN_OPERATION') continue;

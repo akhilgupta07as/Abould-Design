@@ -94,7 +94,7 @@ Missing answers take sensible defaults, written into the plan.
 
 **12. Audit everything.** [scripts/audit.js](scripts/audit.js) on every design page, with `expectScreens` from the plan. Zero errors. Read every warning and either fix it or note why it is right.
 
-**13. Independent review.** Three kinds of judge, each fresh and unable to see the others, earlier reports or the builder's notes:
+**13. Independent review.** Three kinds of judge, each fresh and unable to see the others, earlier reports or the builder's notes (run all three **in parallel** to cut review time):
 - `abould-design-reviewer` (defects): requirement, plan, style spec, foundations, ui-rules.md, sample-data.json, latest audit, file key. Every screen in every theme; split large files by page. It applies [references/checks.md](references/checks.md).
 - `abould-visual-judge` ([references/visual-rubric.md](references/visual-rubric.md)): every distinct screen in the primary theme, and each template again in the other theme; 8 per judge, with the references from `quality-bar.md`. No plan or style spec.
 - `abould-ux-judge` ([references/ux-rubric.md](references/ux-rubric.md)): every role's tasks.
