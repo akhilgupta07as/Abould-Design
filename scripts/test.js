@@ -120,7 +120,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js', 'lint-spec.js', 'preflight-local.js', 'export-handoff.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -269,8 +269,12 @@ async function main() {
       }));
       const pre = runLocalPreflight(specFile, tmpOut);
       assert.strictEqual(pre.ok, true);
-      assert.strictEqual(pre.files.length, 5);
-      console.log('PASS: export-tokens.js (CSS/TW/TS/Dart), export-html.js, preflight-local.js, and picker-template.html');
+      assert.strictEqual(pre.files.length, 6);
+      const devDoc = fs.readFileSync(path.join(tmpOut, 'handoff-dev.md'), 'utf8');
+      for (const sec of ['Screen & Route Map', 'Typography, Spacing & Radius Scales', 'Component & Interaction Inventory', 'Prototype Flows & Motion', 'Developer Implementation Checklist']) {
+        assert.ok(devDoc.includes(sec), 'Missing section: ' + sec);
+      }
+      console.log('PASS: export-tokens.js (CSS/TW/TS/Dart), export-html.js, export-handoff.js, preflight-local.js, and picker-template.html');
     } finally {
       fs.rmSync(tmpOut, { recursive: true, force: true });
     }

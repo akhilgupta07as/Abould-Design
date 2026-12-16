@@ -119,7 +119,7 @@ A screen passes only if nothing that blocks is left: one evidenced fail stands, 
 - `handoff.md` lists the HUMAN checks from checks.md that still need a person.
 - Main flows, interactive components (`Toggle`, `Checkbox`, `Radio`, `Chip` `CHANGE_TO` transitions), and in-screen `microAnimations` (timed splash/loading `AFTER_DELAY`, dialog/sheet `OPEN_OVERLAY`) wired using [scripts/prototype.js](scripts/prototype.js) (`tabMap`, `wireBack`, `flows`, and `start` frame). Then run `audit.js` once more with `checkLinks:true`: every button leads somewhere.
 - Components page, and a thumbnail set as the file cover (`figma.setFileThumbnailNodeAsync`). Store previews only if asked.
-- `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items. Also export developer tokens (`tokens.css`, `tailwind.tokens.json`, `tokens.ts`, `theme.dart`) via `node scripts/export-tokens.js --brand "<hex>" --font "<font>" --out plans/<project>`.
+- `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items. Also export developer tokens (`tokens.css`, `tailwind.tokens.json`, `tokens.ts`, `theme.dart`) via `node scripts/export-tokens.js --brand "<hex>" --font "<font>" --out plans/<project>` and the detailed developer spec (`handoff-dev.md`: screen/route map, typography/spacing/radius scales, component inventory, prototype flows, and implementation checklist) via `node scripts/export-handoff.js`.
 - Tell the user in a few lines, with screenshots as proof.
 
 ## Rules that always apply

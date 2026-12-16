@@ -8,6 +8,7 @@ const path = require('path');
 const { lintSpec } = require('./lint-spec.js');
 const { exportTokenFiles } = require('./export-tokens.js');
 const { renderHtmlPreview } = require('./export-html.js');
+const { generateDevHandoff } = require('./export-handoff.js');
 
 function runLocalPreflight(inPath, outDir) {
   const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
@@ -19,10 +20,12 @@ function runLocalPreflight(inPath, outDir) {
   const tok = exportTokenFiles(spec.theme || {}, outDir);
   const previewPath = path.join(outDir, 'preview.html');
   fs.writeFileSync(previewPath, renderHtmlPreview(spec));
+  const devDocPath = path.join(outDir, 'handoff-dev.md');
+  fs.writeFileSync(devDocPath, generateDevHandoff(spec));
   return {
     ok: true,
     lint,
-    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath]
+    files: [tok.cssPath, tok.twPath, tok.tsPath, tok.dartPath, previewPath, devDocPath]
   };
 }
 
