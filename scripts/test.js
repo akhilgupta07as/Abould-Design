@@ -281,11 +281,12 @@ async function main() {
       }));
       const pre = runLocalPreflight(specFile, tmpOut);
       assert.strictEqual(pre.ok, true);
-      assert.strictEqual(pre.files.length, 21);
+      assert.ok(pre.files.length >= 50, 'Expected >= 50 exported files, got ' + pre.files.length);
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'svg', '01-home.svg'), 'utf8').includes('<svg'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'button-primary.svg'), 'utf8').includes('<svg'));
+      assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'wallet-balance-card.svg'), 'utf8').includes('$4,820.50'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components-svg', 'pricing-card.svg'), 'utf8').includes('Pro Plan'));
       assert.deepStrictEqual(SVG_PRESETS.instagram, [1080, 1080]);
       const canvaSvgs = exportSvgScreens({ theme: { brand: '#014D40' }, screens: [{ name: 'Promo', preset: 'presentation', blocks: [{ type: 'hero', label: 'Launch', value: 'v3.0' }] }] }, path.join(tmpOut, 'canva'));
