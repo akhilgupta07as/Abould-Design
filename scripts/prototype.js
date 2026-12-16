@@ -134,7 +134,8 @@ if (CFG.interactiveComponents !== false) {
     ['Toggle', 'State=Off', 'State=On'],
     ['Checkbox', 'State=Unchecked', 'State=Checked'],
     ['Radio', 'State=Unselected', 'State=Selected'],
-    ['Chip', 'State=Default', 'State=Selected']
+    ['Chip', 'State=Default', 'State=Selected'],
+    ['Accordion', 'State=Collapsed', 'State=Expanded']
   ];
   const compPages = figma.root.children.filter(pg => pg.name === 'Components' || pg.name === 'Design System');
   for (const cp of compPages) {

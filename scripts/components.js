@@ -208,4 +208,78 @@ if (!exists('Avatar')) {
   }
   set('Avatar', out, { Initials: 'initials' });
 }
+if (!exists('Search bar')) {
+  const c = comp('Search bar', { dir: 'row', gap: 10, px: 16, h: 48, r: R.md, cross: 'CENTER', bg: 'bg/card', line: true, w: 342 });
+  await icon(c, 'search', 'text/secondary', 20);
+  const q = await named(c, 'query', 'Search...', 'Mobile/Body', 'text/secondary'); q.layoutSizingHorizontal = 'FILL'; prop(c, 'Query', q);
+  await icon(c, 'close', 'text/tertiary', 18); place(c);
+}
+if (!exists('Segmented control')) {
+  const out = [];
+  for (const [active, labels] of [['First', ['Day', 'Week', 'Month']], ['Second', ['Day', 'Week', 'Month']], ['Third', ['Day', 'Week', 'Month']]]) {
+    const c = comp('Active=' + active, { dir: 'row', gap: 4, p: 4, r: R.md, bg: 'bg/subtle', w: 342, h: 44 });
+    const idx = active === 'First' ? 0 : active === 'Second' ? 1 : 2;
+    for (let i = 0; i < 3; i++) {
+      const on = i === idx;
+      const seg = box(c, 'seg' + i, { w: 'fill', h: 'fill', r: Math.max(4, R.md - 4), main: 'CENTER', cross: 'CENTER', bg: on ? 'bg/card' : undefined });
+      await named(seg, 'label' + i, labels[i], 'Mobile/Label', on ? 'text/primary' : 'text/secondary', { center: true });
+    }
+    out.push(c);
+  }
+  set('Segmented control', out, { First: 'label0', Second: 'label1', Third: 'label2' });
+}
+if (!exists('Tabs')) {
+  const out = [];
+  for (const active of ['First', 'Second', 'Third']) {
+    const c = comp('Active=' + active, { dir: 'row', gap: 0, bg: 'bg/card', line: true, w: 342, h: 48 });
+    const idx = active === 'First' ? 0 : active === 'Second' ? 1 : 2;
+    for (const [i, lbl] of ['Overview', 'Details', 'History'].entries()) {
+      const on = i === idx;
+      const tab = box(c, 'tab' + i, { gap: 0, w: 'fill', h: 'fill', main: 'SPACE_BETWEEN', cross: 'CENTER' });
+      box(tab, 'pad', { h: 2, w: 1 });
+      await named(tab, 'label' + i, lbl, 'Mobile/Label', on ? 'accent/text' : 'text/secondary', { center: true });
+      box(tab, 'indicator', { h: 3, w: 'fill', bg: on ? 'accent/primary' : undefined });
+    }
+    out.push(c);
+  }
+  set('Tabs', out, { First: 'label0', Second: 'label1', Third: 'label2' });
+}
+if (!exists('Accordion')) {
+  const out = [];
+  for (const state of ['Collapsed', 'Expanded']) {
+    const c = comp('State=' + state, { gap: 10, p: 16, r: R.md, bg: 'bg/card', line: true, w: 342 });
+    const head = box(c, 'header', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+    await named(head, 'title', 'How does this work?', 'Mobile/Title', 'text/primary', { fill: true });
+    const ch = await icon(head, 'chevron', 'text/secondary', 18); ch.rotation = state === 'Expanded' ? -90 : 90;
+    await named(c, 'body', state === 'Expanded' ? 'Clear answer with helpful details.' : '', 'Mobile/Body S', 'text/secondary', { fill: true });
+    out.push(c);
+  }
+  set('Accordion', out, { Title: 'title', Body: 'body' });
+}
+if (!exists('Stepper')) {
+  const c = comp('Stepper', { dir: 'row', gap: 8, cross: 'CENTER', bg: 'bg/card', line: true, r: R.md, p: 4 });
+  const minus = box(c, 'minus', { w: 40, h: 40, r: Math.max(4, R.md - 4), bg: 'bg/subtle', main: 'CENTER', cross: 'CENTER' });
+  await named(minus, 'm', '−', 'Mobile/Title', 'text/primary', { center: true });
+  const val = await named(c, 'value', '1', 'Mobile/Title', 'text/primary', { center: true });
+  val.resize(36, val.height); prop(c, 'Value', val);
+  const plus = box(c, 'plus', { w: 40, h: 40, r: Math.max(4, R.md - 4), bg: 'accent/primary', main: 'CENTER', cross: 'CENTER' });
+  await icon(plus, 'plus', 'text/on-accent', 18); place(c);
+}
+if (!exists('Pagination')) {
+  const c = comp('Pagination', { dir: 'row', gap: 12, px: 16, py: 8, cross: 'CENTER', main: 'SPACE_BETWEEN', w: 420 });
+  const sum = await named(c, 'summary', 'Showing 1–20 of 120', 'Web/Body S', 'text/secondary'); prop(c, 'Summary', sum);
+  const nav = box(c, 'controls', { dir: 'row', gap: 8, cross: 'CENTER', w: 'hug' });
+  const prev = box(nav, 'prev', { w: 36, h: 36, r: R.sm, bg: 'bg/card', line: true, main: 'CENTER', cross: 'CENTER' }); await icon(prev, 'back', 'text/primary', 16);
+  await named(nav, 'page', '1 / 6', 'Web/Label', 'text/primary');
+  const next = box(nav, 'next', { w: 36, h: 36, r: R.sm, bg: 'bg/card', line: true, main: 'CENTER', cross: 'CENTER' }); await icon(next, 'chevron', 'text/primary', 16);
+  place(c);
+}
+if (!exists('Notification badge')) {
+  const out = [];
+  for (const [tone, bg, fg] of [['Accent', 'accent/primary', 'text/on-accent'], ['Error', 'status/error', 'text/on-accent']]) {
+    const c = comp('Tone=' + tone, { px: 8, py: 2, r: 999, bg, main: 'CENTER', cross: 'CENTER' });
+    await named(c, 'count', '3', 'Mobile/Caption', fg, { center: true }); out.push(c);
+  }
+  set('Notification badge', out, { Count: 'count' });
+}
 return { made, components: lib.children.filter(n => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET').map(n => n.name).filter(n => !n.startsWith('Icon/')) };
