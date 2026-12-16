@@ -272,12 +272,13 @@ async function main() {
         tabs: [{ label: 'Home', to: 'Home' }, { label: 'Chat', to: 'Chat' }],
         screens: [
           { name: 'Splash', hideHeader: true, autoTo: 'Home', delayMs: 1500, blocks: [{ type: 'hero', label: 'Welcome', value: 'Demo' }] },
-          { name: 'Home', blocks: [{ type: 'stats', items: [{ label: 'Sessions', value: '3' }] }, { type: 'otp' }, { type: 'toggle', label: 'Reminders', on: true }, { type: 'cta', label: 'Start', to: 'Chat' }] },
-          { name: 'Chat', blocks: [{ type: 'chat', messages: [{ sender: 'bot', text: 'Hi!' }, { sender: 'user', text: 'Hello' }] }] }
+          { name: 'Home', blocks: [{ type: 'stats', items: [{ label: 'Sessions', value: '3' }] }, { type: 'chips' }, { type: 'segmented' }, { type: 'stepper' }, { type: 'progress', value: 75 }, { type: 'otp' }, { type: 'toggle', label: 'Reminders', on: true }, { type: 'cta', label: 'Start', to: 'Chat' }] },
+          { name: 'Chat', blocks: [{ type: 'chat', messages: [{ sender: 'bot', text: 'Hi!' }, { sender: 'user', text: 'Hello' }] }, { type: 'accordion', title: 'FAQ', body: 'Details' }, { type: 'booking' }, { type: 'pricing' }] }
         ]
       });
       assert.ok(html.includes('Demo — Interactive Prototype'));
-      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype') && html.includes('Tokens:') && html.includes('otpNext') && html.includes('data-autoto="Home"'));
+      assert.ok(html.includes('fonts.googleapis.com/css2?family=DM+Sans'));
+      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype') && html.includes('Tokens:') && html.includes('otpNext') && html.includes('data-autoto="Home"') && html.includes('step-ctrl'));
       assert.ok(read('picker-template.html').includes('window.PICKER_DATA'));
 
       const specFile = path.join(tmpOut, 'screens.json');

@@ -52,7 +52,7 @@ In the working folder, `plans/<project>/`: `requirement.md`, `plan.md`, `plan-re
 **Targets (`state.json` `"target"`):**
 - `"figma"` (default): builds the complete design, components, states, prototype, and animations **100% in Figma** (skips Canva).
 - `"canva"`: builds the complete design **100% in Canva** following [references/canva-guide.md](references/canva-guide.md) (skips Figma completely; records `canvaDesignUrl` in `state.json`, and pairs with `preflight-local.js` for interactive HTML prototype & developer handoff).
-- `"html"`: builds a standalone, interactive single-file HTML/CSS/JS prototype (`preview.html` via [scripts/export-html.js](scripts/export-html.js) — realistic device frame, status bar, OTP/toggle/chat/tab interactions, slide transitions, Light/Dark & Grid View switcher) plus full developer handoff (`preflight-local.js`), without requiring Figma or Canva.
+- `"html"`: always builds `screens.json` using the default block templates in [scripts/export-html.js](scripts/export-html.js) and runs `node scripts/preflight-local.js` (producing `preview.html` — realistic device frame, auto-loaded Google Font, status bar, OTP/toggle/chips/segmented/accordion/stepper/booking/pricing/chat/tab interactions, slide transitions, Light/Dark & Grid View switcher — plus full developer handoff), without requiring Figma or Canva.
 
 **Profiles (`state.json` `"profile"`):**
 - `"strict"` (default): dual-mode Light & Dark, 2 consecutive passing rounds across all 3 judges, DESIGN average ≥ 3.7, wired prototype URL.

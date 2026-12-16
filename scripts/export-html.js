@@ -48,6 +48,34 @@ function renderHtmlPreview(spec) {
     if (b.type === 'svg' && b.svg) {
       return `<div class="svg-box">${b.svg}</div>`;
     }
+    if (b.type === 'search') {
+      return `<div class="fi"><input type="search" placeholder="${esc(b.placeholder || 'Search...')}"/></div>`;
+    }
+    if (b.type === 'chips') {
+      return `<div class="chip-row">${(b.items || ['All', 'Recent', 'Saved']).map((c, i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" onclick="this.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${esc(c)}</button>`).join('')}</div>`;
+    }
+    if (b.type === 'segmented') {
+      return `<div class="seg-row">${(b.items || ['Day', 'Week', 'Month']).map((c, i) => `<button type="button" class="seg ${i === 0 ? 'on' : ''}" onclick="this.parentElement.querySelectorAll('.seg').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${esc(c)}</button>`).join('')}</div>`;
+    }
+    if (b.type === 'accordion') {
+      return `<div class="blk card acc" onclick="this.classList.toggle('open')"><div class="row-between"><strong>${esc(b.title || 'Details')}</strong><span class="sub">▾</span></div><div class="sub acc-body">${esc(b.body || '')}</div></div>`;
+    }
+    if (b.type === 'stepper') {
+      return `<div class="blk card row-between"><strong>${esc(b.label || 'Quantity')}</strong><div class="step-ctrl"><button type="button" onclick="var s=this.nextElementSibling;s.textContent=Math.max(1,+s.textContent-1)">−</button><span>${Number(b.value) || 1}</span><button type="button" onclick="var s=this.previousElementSibling;s.textContent=+s.textContent+1">+</button></div></div>`;
+    }
+    if (b.type === 'progress') {
+      const pct = Math.max(0, Math.min(100, Number(b.value) || 65));
+      return `<div class="blk card"><div class="row-between"><strong>${esc(b.title || 'Progress')}</strong><span class="sub">${pct}%</span></div><div class="pbar"><div style="width:${pct}%"></div></div></div>`;
+    }
+    if (b.type === 'booking') {
+      return `<div class="chip-row">${(b.slots || ['09:30 AM', '10:30 AM', '02:00 PM']).map((sl, i) => `<button type="button" class="slot ${i === 0 ? 'on' : ''}" onclick="this.parentElement.querySelectorAll('.slot').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${esc(sl)}</button>`).join('')}</div>`;
+    }
+    if (b.type === 'pricing') {
+      return `<div class="col" style="gap:10px">${(b.plans || [{ name: 'Pro', price: '$29/mo', note: 'Everything included', selected: true }]).map(pl => `<div class="blk card ${pl.selected ? 'plan-on' : ''}" onclick="this.parentElement.querySelectorAll('.card').forEach(x=>x.classList.remove('plan-on'));this.classList.add('plan-on')"><div class="row-between"><strong>${esc(pl.name)}</strong><strong style="color:var(--accent-text)">${esc(pl.price)}</strong></div><div class="sub">${esc(pl.note || '')}</div></div>`).join('')}</div>`;
+    }
+    if (b.type === 'timeline') {
+      return `<div class="blk card col" style="gap:10px">${(b.steps || []).map(st => `<div class="row-between"><span>${st.done ? '✓' : '•'} <strong>${esc(st.title)}</strong></span><span class="sub">${esc(st.time || '')}</span></div>`).join('')}</div>`;
+    }
     return `<div class="blk card" ${b.to ? `data-to="${esc(b.to)}"` : ''}><strong>${esc(b.title || '')}</strong><div class="sub">${esc(b.body || '')}</div></div>`;
   };
 
@@ -72,12 +100,15 @@ function renderHtmlPreview(spec) {
 
   const jumpOptions = screens.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
 
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(tokens.font).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap`;
+
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${esc(spec.product || 'Abould Design')} — Interactive Prototype</title>
+<link href="${fontUrl}" rel="stylesheet" />
 <style>
   :root { --bg:${tokens.light['bg/app']}; --card:${tokens.light['bg/card']}; --subtle:${tokens.light['bg/subtle']}; --text:${tokens.light['text/primary']}; --sub:${tokens.light['text/secondary']}; --line:${tokens.light['border/default']}; --accent:${tokens.light['accent/primary']}; --on:${tokens.light['text/on-accent']}; --soft:${tokens.light['accent/soft']}; --accent-text:${tokens.light['accent/text']}; }
   [data-theme="dark"] { --bg:${tokens.dark['bg/app']}; --card:${tokens.dark['bg/card']}; --subtle:${tokens.dark['bg/subtle']}; --text:${tokens.dark['text/primary']}; --sub:${tokens.dark['text/secondary']}; --line:${tokens.dark['border/default']}; --accent:${tokens.dark['accent/primary']}; --on:${tokens.dark['text/on-accent']}; --soft:${tokens.dark['accent/soft']}; --accent-text:${tokens.dark['accent/text']}; }
@@ -140,6 +171,20 @@ function renderHtmlPreview(spec) {
   .btn.sm { width:auto; padding:8px 16px; font-size:13px; margin-top:0; }
   .btn:active, .row[data-to]:active { transform:scale(.97); }
   .svg-box { display:flex; justify-content:center; padding:8px; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip, .slot { padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; }
+  .chip.on, .slot.on { background:var(--soft); color:var(--accent-text); border-color:var(--accent); }
+  .seg-row { display:flex; gap:4px; padding:4px; border-radius:12px; background:var(--subtle); }
+  .seg { flex:1; padding:8px; border:none; border-radius:8px; background:transparent; color:var(--sub); font-size:12px; font-weight:700; cursor:pointer; }
+  .seg.on { background:var(--card); color:var(--text); }
+  .acc { cursor:pointer; }
+  .acc-body { display:none; margin-top:8px; }
+  .acc.open .acc-body { display:block; }
+  .step-ctrl { display:flex; align-items:center; gap:10px; }
+  .step-ctrl button { width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--subtle); color:var(--text); font-weight:700; cursor:pointer; }
+  .pbar { height:8px; border-radius:999px; background:var(--subtle); overflow:hidden; margin-top:8px; }
+  .pbar div { height:100%; background:var(--accent); border-radius:999px; }
+  .plan-on { border:2px solid var(--accent) !important; background:var(--soft) !important; }
   .bnav { display:flex; border-top:1px solid var(--line); background:var(--card); flex-shrink:0; }
   .ni { flex:1; padding:10px 4px 8px; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
   .ni .lb { font-size:11px; font-weight:700; color:var(--sub); }
