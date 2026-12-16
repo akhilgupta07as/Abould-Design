@@ -160,7 +160,12 @@ async function main() {
       }, ['lib.js', 'components.js']),
       { figma, CFG: {} }
     );
-    for (const expected of ['Button', 'Textfield', 'Social button', 'Checkbox', 'Toggle', 'Radio', 'Chip', 'Avatar', 'Search bar', 'Segmented control', 'Tabs', 'Accordion', 'Stepper', 'Pagination', 'Notification badge']) {
+    for (const expected of [
+      'Button', 'Textfield', 'Social button', 'Checkbox', 'Toggle', 'Radio', 'Chip', 'Avatar',
+      'Search bar', 'Segmented control', 'Tabs', 'Accordion', 'Stepper', 'Pagination', 'Notification badge',
+      'Product card', 'Cart item', 'Order summary', 'Chat bubble', 'Chat composer', 'Conversation row',
+      'Rating row', 'Notification row', 'Booking slot'
+    ]) {
       assert.ok(compRes.components.includes(expected), 'Missing component: ' + expected);
     }
     console.log('PASS: components.js builds icons, social buttons, and common controls');

@@ -282,4 +282,96 @@ if (!exists('Notification badge')) {
   }
   set('Notification badge', out, { Count: 'count' });
 }
+if (!exists('Product card')) {
+  const c = comp('Product card', { gap: 8, p: 12, r: R.lg, bg: 'bg/card', line: true, w: 165 });
+  const media = box(c, 'media', { w: 'fill', h: 120, r: R.md, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(media, 'image', 'accent/text', 28);
+  prop(c, 'Title', await named(c, 'title', 'Product name', 'Mobile/Label', 'text/primary', { fill: true }));
+  const row = box(c, 'price row', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  prop(c, 'Price', await named(row, 'price', '$24.00', 'Mobile/Title', 'text/primary'));
+  const add = box(row, 'add', { w: 36, h: 36, r: R.sm, bg: 'accent/primary', main: 'CENTER', cross: 'CENTER' });
+  await icon(add, 'cart', 'text/on-accent', 16); place(c);
+}
+if (!exists('Cart item')) {
+  const c = comp('Cart item', { dir: 'row', gap: 12, p: 12, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', w: 342 });
+  const thumb = box(c, 'thumb', { w: 56, h: 56, r: R.md, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(thumb, 'image', 'accent/text', 22);
+  const info = box(c, 'info', { gap: 4, w: 'fill' });
+  prop(c, 'Title', await named(info, 'title', 'Item name', 'Mobile/Title', 'text/primary', { fill: true }));
+  prop(c, 'Meta', await named(info, 'meta', 'Size M · 1 pack', 'Mobile/Caption', 'text/secondary', { fill: true }));
+  prop(c, 'Price', await named(info, 'price', '$24.00', 'Mobile/Label', 'text/primary'));
+  await use(c, 'Stepper', {}, { Value: '1' }); place(c);
+}
+if (!exists('Order summary')) {
+  const c = comp('Order summary', { gap: 10, p: 16, r: R.lg, bg: 'bg/card', line: true, w: 342 });
+  const r1 = box(c, 'row1', { dir: 'row', main: 'SPACE_BETWEEN', w: 'fill' });
+  await named(r1, 'l1', 'Subtotal', 'Mobile/Body S', 'text/secondary');
+  prop(c, 'Subtotal', await named(r1, 'subtotal', '$48.00', 'Mobile/Label', 'text/primary'));
+  const r2 = box(c, 'row2', { dir: 'row', main: 'SPACE_BETWEEN', w: 'fill' });
+  await named(r2, 'l2', 'Delivery', 'Mobile/Body S', 'text/secondary');
+  prop(c, 'Shipping', await named(r2, 'shipping', '$4.00', 'Mobile/Label', 'text/primary'));
+  box(c, 'divider', { h: 1, bg: 'border/default', w: 'fill' });
+  const r3 = box(c, 'row3', { dir: 'row', main: 'SPACE_BETWEEN', w: 'fill' });
+  await named(r3, 'l3', 'Total', 'Mobile/Title', 'text/primary');
+  prop(c, 'Total', await named(r3, 'total', '$52.00', 'Mobile/H2', 'text/primary')); place(c);
+}
+if (!exists('Chat bubble')) {
+  const out = [];
+  for (const sender of ['Incoming', 'Outgoing']) {
+    const outg = sender === 'Outgoing';
+    const c = comp('Sender=' + sender, { gap: 4, px: 14, py: 10, r: R.lg, bg: outg ? 'accent/primary' : 'bg/card', line: !outg, w: 260 });
+    await named(c, 'message', 'Hey! Your order is ready for pickup.', 'Mobile/Body S', outg ? 'text/on-accent' : 'text/primary', { fill: true });
+    await named(c, 'time', '10:24 AM', 'Mobile/Caption', outg ? 'text/on-accent' : 'text/tertiary');
+    out.push(c);
+  }
+  set('Chat bubble', out, { Message: 'message', Time: 'time' });
+}
+if (!exists('Chat composer')) {
+  const c = comp('Chat composer', { dir: 'row', gap: 10, px: 12, py: 8, bg: 'bg/card', line: true, cross: 'CENTER', w: 390 });
+  const att = box(c, 'attach', { w: 40, h: 40, r: 999, bg: 'bg/subtle', main: 'CENTER', cross: 'CENTER' });
+  await icon(att, 'plus', 'text/primary', 18);
+  const inp = box(c, 'input', { dir: 'row', px: 14, h: 40, r: 999, bg: 'bg/app', line: true, cross: 'CENTER', w: 'fill' });
+  prop(c, 'Placeholder', await named(inp, 'placeholder', 'Write a message...', 'Mobile/Body S', 'text/secondary', { fill: true }));
+  const send = box(c, 'send', { w: 40, h: 40, r: 999, bg: 'accent/primary', main: 'CENTER', cross: 'CENTER' });
+  await icon(send, 'share', 'text/on-accent', 18); place(c);
+}
+if (!exists('Conversation row')) {
+  const c = comp('Conversation row', { dir: 'row', gap: 12, p: 12, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', w: 342 });
+  await use(c, 'Avatar', { Size: 'MD' }, { Initials: 'ML' });
+  const mid = box(c, 'mid', { gap: 2, w: 'fill' });
+  const top = box(mid, 'top', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  prop(c, 'Name', await named(top, 'name', 'Maya Lin', 'Mobile/Title', 'text/primary'));
+  prop(c, 'Time', await named(top, 'time', '2m', 'Mobile/Caption', 'text/tertiary'));
+  const bot = box(mid, 'bot', { dir: 'row', gap: 8, main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  prop(c, 'Preview', await named(bot, 'preview', 'Sounds good, see you at 5!', 'Mobile/Body S', 'text/secondary', { fill: true }));
+  await use(bot, 'Notification badge', { Tone: 'Accent' }, { Count: '2' }); place(c);
+}
+if (!exists('Rating row')) {
+  const c = comp('Rating row', { dir: 'row', gap: 6, cross: 'CENTER' });
+  for (let i = 0; i < 5; i++) await icon(c, 'star', i < 4 ? 'status/warning' : 'border/default', 16);
+  prop(c, 'Score', await named(c, 'score', '4.8', 'Mobile/Label', 'text/primary'));
+  prop(c, 'Count', await named(c, 'count', '(128)', 'Mobile/Caption', 'text/secondary')); place(c);
+}
+if (!exists('Notification row')) {
+  const c = comp('Notification row', { dir: 'row', gap: 12, p: 12, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', w: 342 });
+  const ic = box(c, 'icon', { w: 40, h: 40, r: 999, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(ic, 'bell', 'accent/text', 18);
+  const tx = box(c, 'text', { gap: 2, w: 'fill' });
+  prop(c, 'Title', await named(tx, 'title', 'Order shipped', 'Mobile/Label', 'text/primary', { fill: true }));
+  prop(c, 'Body', await named(tx, 'body', 'Arriving tomorrow by 6 PM', 'Mobile/Body S', 'text/secondary', { fill: true }));
+  prop(c, 'Time', await named(c, 'time', '1h', 'Mobile/Caption', 'text/tertiary'));
+  box(c, 'unread', { w: 8, h: 8, r: 999, bg: 'accent/primary' }); place(c);
+}
+if (!exists('Booking slot')) {
+  const out = [];
+  for (const state of ['Available', 'Selected']) {
+    const sel = state === 'Selected';
+    const c = comp('State=' + state, { gap: 2, px: 16, py: 12, r: R.md, bg: sel ? 'accent/soft' : 'bg/card', line: true, cross: 'CENTER', w: 108 });
+    if (sel) { c.strokes = [paint('accent/primary', c)]; c.strokeWeight = 2; }
+    await named(c, 'time', '10:30 AM', 'Mobile/Label', sel ? 'accent/text' : 'text/primary', { center: true });
+    await named(c, 'sub', '30 min', 'Mobile/Caption', sel ? 'accent/text' : 'text/secondary', { center: true });
+    out.push(c);
+  }
+  set('Booking slot', out, { Time: 'time', Subtitle: 'sub' });
+}
 return { made, components: lib.children.filter(n => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET').map(n => n.name).filter(n => !n.startsWith('Icon/')) };
