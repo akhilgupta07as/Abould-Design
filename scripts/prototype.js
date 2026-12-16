@@ -137,7 +137,8 @@ if (CFG.interactiveComponents !== false) {
     ['Chip', 'State=Default', 'State=Selected'],
     ['Accordion', 'State=Collapsed', 'State=Expanded'],
     ['Booking slot', 'State=Available', 'State=Selected'],
-    ['Payment method card', 'State=Default', 'State=Selected']
+    ['Payment method card', 'State=Default', 'State=Selected'],
+    ['Pricing tier card', 'State=Default', 'State=Featured']
   ];
   const compPages = figma.root.children.filter(pg => pg.name === 'Components' || pg.name === 'Design System');
   for (const cp of compPages) {

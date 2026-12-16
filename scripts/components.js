@@ -465,4 +465,73 @@ if (!exists('Timeline step')) {
   }
   set('Timeline step', out, { Title: 'title', Time: 'time' });
 }
+if (!exists('Date strip')) {
+  const c = comp('Date strip', { dir: 'row', gap: 6, p: 8, r: R.lg, bg: 'bg/card', line: true, main: 'SPACE_BETWEEN', w: 342 });
+  for (const [i, [d, n]] of [['M', '14'], ['T', '15'], ['W', '16'], ['T', '17'], ['F', '18'], ['S', '19'], ['S', '20']].entries()) {
+    const on = i === 2;
+    const cell = box(c, 'day' + i, { gap: 2, w: 40, h: 56, r: R.md, bg: on ? 'accent/primary' : undefined, main: 'CENTER', cross: 'CENTER' });
+    await named(cell, 'd' + i, d, 'Mobile/Caption', on ? 'text/on-accent' : 'text/secondary', { center: true });
+    await named(cell, 'n' + i, n, 'Mobile/Label', on ? 'text/on-accent' : 'text/primary', { center: true });
+  }
+  place(c);
+}
+if (!exists('Wallet balance card')) {
+  const c = comp('Wallet balance card', { gap: 12, p: 20, r: R.xl, bg: 'accent/primary', w: 342 });
+  const top = box(c, 'top', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  prop(c, 'Label', await named(top, 'label', 'Available balance', 'Mobile/Body S', 'text/on-accent'));
+  await icon(top, 'card', 'text/on-accent', 20);
+  prop(c, 'Balance', await named(c, 'balance', '$4,820.50', 'Mobile/Display', 'text/on-accent', { fill: true }));
+  prop(c, 'Change', await named(c, 'change', '+$320.00 this week', 'Mobile/Caption', 'text/on-accent', { fill: true }));
+  place(c);
+}
+if (!exists('Transaction row')) {
+  const c = comp('Transaction row', { dir: 'row', gap: 12, p: 12, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', w: 342 });
+  const ic = box(c, 'icon', { w: 40, h: 40, r: R.md, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(ic, 'card', 'accent/text', 18);
+  const mid = box(c, 'mid', { gap: 2, w: 'fill' });
+  prop(c, 'Title', await named(mid, 'title', 'Coffee Roasters', 'Mobile/Label', 'text/primary', { fill: true }));
+  prop(c, 'Category', await named(mid, 'category', 'Dining · Today', 'Mobile/Caption', 'text/secondary', { fill: true }));
+  prop(c, 'Amount', await named(c, 'amount', '-$6.50', 'Mobile/Title', 'text/primary'));
+  place(c);
+}
+if (!exists('Map location card')) {
+  const c = comp('Map location card', { dir: 'row', gap: 12, p: 14, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', w: 342 });
+  const pin = box(c, 'pin', { w: 44, h: 44, r: R.md, bg: 'accent/soft', main: 'CENTER', cross: 'CENTER' });
+  await icon(pin, 'location', 'accent/text', 22);
+  const tx = box(c, 'text', { gap: 2, w: 'fill' });
+  prop(c, 'Title', await named(tx, 'title', 'Central Station', 'Mobile/Title', 'text/primary', { fill: true }));
+  prop(c, 'Address', await named(tx, 'address', '240 Market St · 0.4 km', 'Mobile/Body S', 'text/secondary', { fill: true }));
+  await icon(c, 'chevron', 'text/tertiary', 18); place(c);
+}
+if (!exists('Kanban task card')) {
+  const c = comp('Kanban task card', { gap: 10, p: 14, r: R.lg, bg: 'bg/card', line: true, w: 280 });
+  await use(c, 'Status pill', { Tone: 'Accent' }, { Label: 'In Progress' });
+  prop(c, 'Title', await named(c, 'title', 'Finalize checkout flow', 'Web/Title', 'text/primary', { fill: true }));
+  const bot = box(c, 'footer', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  prop(c, 'Due', await named(bot, 'due', 'Due Fri', 'Web/Caption', 'text/secondary'));
+  await use(bot, 'Avatar', { Size: 'SM' }, { Initials: 'AL' }); place(c);
+}
+if (!exists('Pricing tier card')) {
+  const out = [];
+  for (const state of ['Default', 'Featured']) {
+    const feat = state === 'Featured';
+    const c = comp('State=' + state, { gap: 12, p: 20, r: R.xl, bg: feat ? 'accent/soft' : 'bg/card', line: true, w: 300 });
+    if (feat) { c.strokes = [paint('accent/primary', c)]; c.strokeWeight = 2; }
+    await named(c, 'plan', feat ? 'Pro Plan' : 'Starter Plan', 'Web/H2', 'text/primary', { fill: true });
+    await named(c, 'price', feat ? '$29 / month' : '$0 / month', 'Web/H1', feat ? 'accent/text' : 'text/primary', { fill: true });
+    await named(c, 'note', feat ? 'Everything for growing teams.' : 'Core tools for individuals.', 'Web/Body S', 'text/secondary', { fill: true });
+    const b = await use(c, 'Button', { Variant: feat ? 'Primary' : 'Outline' }, { Label: feat ? 'Upgrade to Pro' : 'Get Started' });
+    b.layoutSizingHorizontal = 'FILL'; out.push(c);
+  }
+  set('Pricing tier card', out, { Plan: 'plan', Price: 'price', Note: 'note' });
+}
+if (!exists('Quick action grid')) {
+  const c = comp('Quick action grid', { dir: 'row', gap: 10, w: 342 });
+  for (const [lbl, ic] of [['Send', 'share'], ['Add', 'plus'], ['Scan', 'search'], ['More', 'grid']]) {
+    const tile = box(c, 'tile ' + lbl, { gap: 6, p: 12, r: R.md, bg: 'bg/card', line: true, cross: 'CENTER', main: 'CENTER', w: 'fill' });
+    await icon(tile, ic, 'accent/text', 20);
+    await named(tile, 'lbl_' + lbl, lbl, 'Mobile/Caption', 'text/primary', { center: true });
+  }
+  place(c);
+}
 return { made, components: lib.children.filter(n => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET').map(n => n.name).filter(n => !n.startsWith('Icon/')) };
