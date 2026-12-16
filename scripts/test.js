@@ -8,6 +8,8 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const { checkState } = require('./stop-gate.js');
+const { exportTokenFiles } = require('./export-tokens.js');
+const { renderHtmlPreview } = require('./export-html.js');
 
 const ROOT = __dirname;
 const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
@@ -85,6 +87,7 @@ function makeMockFigma({ allowMultiMode = true } = {}) {
     async getLocalEffectStylesAsync() { return effectStyles; },
     createEffectStyle() { const s = { id: 'es:' + id(), name: '', effects: [] }; effectStyles.push(s); return s; },
     createPage() { const p = makeNode('PAGE', { setExplicitVariableModeForCollection() {} }); root.appendChild(p); return p; },
+    createSection() { return makeNode('SECTION'); },
     async getNodeByIdAsync(nid) { return root.findOne(n => n.id === nid); },
     async setCurrentPageAsync() {},
     createFrame() { return makeNode('FRAME'); },
@@ -115,7 +118,7 @@ async function main() {
   // 1. Syntax check all scripts/*.js
   for (const file of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
     const src = read(file);
-    const wrapped = (file === 'stop-gate.js' || file === 'test.js') ? src : `(async () => {\n${src}\n})`;
+    const wrapped = ['stop-gate.js', 'test.js', 'export-tokens.js', 'export-html.js'].includes(file) ? src : `(async () => {\n${src}\n})`;
     new vm.Script(wrapped, { filename: file });
   }
   console.log('PASS: syntax check for all scripts/*.js');
@@ -200,7 +203,7 @@ async function main() {
       return { s1: s1.id, s2: s2.id };
     `;
     await vm.runInNewContext(
-      `(async () => { const CFG = { font: 'Inter' };\n${read('lib.js')}\n${buildAndWire}\n})()`,
+      `(async () => { const CFG = { font: 'Inter' };\n${read('lib.js')}\n${buildAndWire}\nawait barChart(s1, [{ label: 'Mon', value: 40 }, { label: 'Tue', value: 80, active: true }], { title: 'Steps', period: 'This week' });\nawait donutRing(s1, 72, { value: '72%', caption: 'Goal' });\n})()`,
       { figma, CFG: {} }
     );
     const protoRes = await vm.runInNewContext(
@@ -226,7 +229,39 @@ async function main() {
     console.log('PASS: prototype.js wiring + lib.js craft helpers + audit link check');
   }
 
-  // 8. stop-gate.js profiles (strict, fast, starter)
+  // 8. generate.js Starter 3-page packer
+  {
+    const figma = makeMockFigma({ allowMultiMode: false });
+    await vm.runInNewContext(runFigmaScript({ font: 'Inter', brand: '#014D40', starter: true }, ['lib.js', 'tokens.js']), { figma, CFG: {} });
+    const p1 = figma.createPage(); p1.name = 'Options'; p1.appendChild(figma.createFrame());
+    const p2 = figma.createPage(); p2.name = 'Components'; p2.appendChild(figma.createFrame());
+    const p3 = figma.createPage(); p3.name = '📱 Mobile App'; p3.appendChild(figma.createFrame());
+    const p4 = figma.createPage(); p4.name = '📱 States'; p4.appendChild(figma.createFrame());
+    const packRes = await vm.runInNewContext(runFigmaScript({ action: 'pack' }, ['lib.js', 'generate.js']), { figma, CFG: {} });
+    assert.ok(packRes.pages.length <= 3, 'Expected <= 3 pages, got ' + packRes.pages.length);
+    console.log('PASS: generate.js Starter 3-page packer');
+  }
+
+  // 9. export-tokens.js, export-html.js, and picker-template.html
+  {
+    const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'abould-exp-'));
+    try {
+      const tokOut = exportTokenFiles({ brand: '#014D40', font: 'DM Sans' }, tmpOut);
+      assert.ok(fs.readFileSync(tokOut.cssPath, 'utf8').includes('--accent-primary'));
+      assert.ok(fs.readFileSync(tokOut.twPath, 'utf8').includes('DM Sans'));
+      const html = renderHtmlPreview({
+        product: 'Demo', theme: { brand: '#014D40', font: 'DM Sans' },
+        screens: [{ name: 'Home', blocks: [{ type: 'hero', label: 'Today', value: '86%' }, { type: 'cta', label: 'Start' }] }]
+      });
+      assert.ok(html.includes('Demo — Local Preview'));
+      assert.ok(read('picker-template.html').includes('window.PICKER_DATA'));
+      console.log('PASS: export-tokens.js, export-html.js, and picker-template.html');
+    } finally {
+      fs.rmSync(tmpOut, { recursive: true, force: true });
+    }
+  }
+
+  // 10. stop-gate.js profiles (strict, fast, starter)
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abould-gate-'));
   try {
     const stateFile = path.join(tmp, 'state.json');

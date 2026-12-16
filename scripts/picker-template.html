@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Abould Design — Pick Colour & Style</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#ffffff; --text:#14161b; --sub:#525866; --line:#dfe2e7; --accent:#014d40; --on-accent:#ffffff; --soft:#e6f2ef; }
+  [data-mode="dark"] { --bg:#0c0d10; --card:#17191d; --text:#f5f6f8; --sub:#b4b9c3; --line:#31353d; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); padding:24px; }
+  .wrap { max-width:1160px; margin:0 auto; }
+  .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+  h1 { margin:0; font-size:22px; }
+  .sub { margin:4px 0 0; color:var(--sub); font-size:14px; }
+  .bar { display:flex; gap:10px; align-items:center; }
+  .btn { border:1px solid var(--line); background:var(--card); color:var(--text); padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:600; font-size:14px; }
+  .btn.primary { background:var(--accent); color:var(--on-accent); border-color:transparent; }
+  .section { margin-bottom:28px; }
+  .section h2 { font-size:16px; margin:0 0 12px; }
+  .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+  .swatch { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:12px; cursor:pointer; text-align:left; }
+  .swatch.active { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+  .dots { display:flex; gap:6px; margin-bottom:10px; }
+  .dot { width:24px; height:24px; border-radius:999px; border:1px solid rgba(0,0,0,.1); }
+  .styles { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .style-card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px; cursor:pointer; display:flex; flex-direction:column; gap:10px; }
+  .style-card.active { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+  .preview { border-radius:12px; padding:14px; background:var(--bg); border:1px solid var(--line); min-height:170px; display:flex; flex-direction:column; gap:8px; }
+  .p-hero { border-radius:10px; padding:12px; background:var(--accent); color:var(--on-accent); font-weight:700; font-size:14px; }
+  .p-row { border-radius:8px; padding:8px 10px; background:var(--card); border:1px solid var(--line); font-size:12px; display:flex; justify-content:space-between; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { font-size:11px; padding:3px 8px; border-radius:999px; background:var(--soft); color:var(--accent); font-weight:600; }
+  .footer { position:sticky; bottom:16px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,.12); }
+  code { background:var(--bg); padding:4px 8px; border-radius:6px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">Choose Your Colour Theme &amp; Design Style</h1>
+      <p class="sub">Pick one colour theme and one layout direction. Everything else runs automatically.</p>
+    </div>
+    <div class="bar">
+      <button class="btn" id="modeBtn" type="button">Switch to Dark</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>1. Colour Theme (6 options)</h2>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <div class="section">
+    <h2>2. Design Style</h2>
+    <div class="styles" id="styles"></div>
+  </div>
+
+  <div class="footer">
+    <div>Selected: <code id="summary">None</code></div>
+    <button class="btn primary" id="confirmBtn" type="button">Confirm &amp; Copy Selection</button>
+  </div>
+</div>
+
+<script>
+// Replace window.PICKER_DATA with project-specific themes and style directions.
+window.PICKER_DATA = window.PICKER_DATA || {
+  product: 'Product Design',
+  themes: [
+    { id: 'forest', name: 'Forest Mint', brand: '#014D40', onBrand: '#FFFFFF', soft: '#E6F2EF', lightBg: '#F4F5F7', darkBg: '#0C0D10', note: 'Calm, high-trust' },
+    { id: 'cobalt', name: 'Electric Cobalt', brand: '#1D4ED8', onBrand: '#FFFFFF', soft: '#DBEAFE', lightBg: '#F5F7FA', darkBg: '#0B0E14', note: 'Crisp, modern SaaS' },
+    { id: 'amber', name: 'Warm Terracotta', brand: '#C2410C', onBrand: '#FFFFFF', soft: '#FFEDD5', lightBg: '#FAF7F5', darkBg: '#120E0C', note: 'Energetic, human' },
+    { id: 'plum', name: 'Royal Plum', brand: '#6D28D9', onBrand: '#FFFFFF', soft: '#EDE9FE', lightBg: '#F7F5FA', darkBg: '#0E0B14', note: 'Expressive, creative' },
+    { id: 'teal', name: 'Ocean Teal', brand: '#0F766E', onBrand: '#FFFFFF', soft: '#CCFBF1', lightBg: '#F4F8F8', darkBg: '#0A1010', note: 'Balanced, clinical' },
+    { id: 'slate', name: 'Monochrome Ink', brand: '#18181B', onBrand: '#FFFFFF', soft: '#E4E4E7', lightBg: '#FAFAFA', darkBg: '#09090B', note: 'Editorial, minimal' }
+  ],
+  styles: [
+    { id: 'A', name: 'Bento Focus', tags: ['Card Grid', 'High Contrast', 'Dock Nav'], summary: 'Clear hero metric with modular bento cards.', hero: 'Today: 86% On Track', rows: ['Primary task', 'Recent activity'], tradeoff: 'More visual density on home.' },
+    { id: 'B', name: 'Editorial Spine', tags: ['Timeline', 'Hairlines', 'Clean List'], summary: 'Calm vertical rhythm with strong typography.', hero: 'Next Step Ready', rows: ['Morning item', 'Afternoon item'], tradeoff: 'Fewer at-a-glance widgets.' }
+  ]
+};
+
+(function () {
+  const D = window.PICKER_DATA;
+  let mode = 'light';
+  let selTheme = D.themes[0];
+  let selStyle = D.styles[0];
+
+  const applyTheme = () => {
+    const r = document.documentElement.style;
+    r.setProperty('--accent', selTheme.brand);
+    r.setProperty('--on-accent', selTheme.onBrand || '#FFFFFF');
+    r.setProperty('--soft', selTheme.soft || '#E6F2EF');
+    if (mode === 'dark') {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      r.setProperty('--bg', selTheme.darkBg || '#0C0D10');
+    } else {
+      document.documentElement.removeAttribute('data-mode');
+      r.setProperty('--bg', selTheme.lightBg || '#F4F5F7');
+    }
+    document.getElementById('summary').textContent = `${selTheme.name} (${selTheme.brand}) + Style ${selStyle.id}: ${selStyle.name} [${mode}]`;
+  };
+
+  const render = () => {
+    document.getElementById('title').textContent = `${D.product} — Pick Colour & Style`;
+    const sw = document.getElementById('swatches');
+    sw.innerHTML = '';
+    D.themes.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (t.id === selTheme.id ? ' active' : '');
+      b.innerHTML = `<div class="dots"><span class="dot" style="background:${t.brand}"></span><span class="dot" style="background:${t.soft}"></span><span class="dot" style="background:${t.darkBg}"></span></div><strong>${t.name}</strong><div class="sub">${t.brand} · ${t.note || ''}</div>`;
+      b.onclick = () => { selTheme = t; render(); };
+      sw.appendChild(b);
+    });
+
+    const st = document.getElementById('styles');
+    st.innerHTML = '';
+    D.styles.forEach(s => {
+      const c = document.createElement('div');
+      c.className = 'style-card' + (s.id === selStyle.id ? ' active' : '');
+      c.innerHTML = `<div><strong>Style ${s.id} — ${s.name}</strong><div class="sub">${s.summary}</div></div>
+        <div class="preview"><div class="p-hero">${s.hero}</div>${(s.rows || []).map(r => `<div class="p-row"><span>${r}</span><span>›</span></div>`).join('')}</div>
+        <div class="tags">${(s.tags || []).map(tg => `<span class="tag">${tg}</span>`).join('')}</div>
+        <div class="sub">Trade-off: ${s.tradeoff || '—'}</div>`;
+      c.onclick = () => { selStyle = s; render(); };
+      st.appendChild(c);
+    });
+    applyTheme();
+  };
+
+  document.getElementById('modeBtn').onclick = () => {
+    mode = mode === 'light' ? 'dark' : 'light';
+    document.getElementById('modeBtn').textContent = mode === 'light' ? 'Switch to Dark' : 'Switch to Light';
+    applyTheme();
+  };
+
+  document.getElementById('confirmBtn').onclick = async () => {
+    const msg = `Selected Colour: ${selTheme.name} (${selTheme.brand}) | Selected Style: ${selStyle.id} — ${selStyle.name} | Primary Mode: ${mode}`;
+    if (window.sendPrompt) { window.sendPrompt(msg); return; }
+    try { await navigator.clipboard.writeText(msg); alert('Copied selection:\n' + msg); }
+    catch (_) { prompt('Copy your selection:', msg); }
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

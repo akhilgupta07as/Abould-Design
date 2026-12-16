@@ -132,3 +132,37 @@ const gradient = (node, fromHex, toHex, angleDeg = 135, fromAlpha = 1, toAlpha =
   }];
   return node;
 };
+// Labelled vertical bar chart (passes H6 / audit chart-label rules).
+// data: [{ label, value }], o: { title, period, max, h, barW, stylePrefix }
+const barChart = async (parent, data, o = {}) => {
+  const pf = o.stylePrefix || (parent.width && parent.width >= 600 ? 'Web' : 'Mobile');
+  const card = box(parent, o.name || 'Chart ' + (o.title || 'Trend'), { gap: 12, p: 16, r: 16, bg: 'bg/card', line: true, w: o.w || 'fill' });
+  const head = box(card, 'chart header', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  await text(head, o.title || 'Activity', pf + '/Title', 'text/primary');
+  await text(head, o.period || 'Last 7 days', pf + '/Caption', 'text/secondary');
+  const maxVal = o.max || Math.max(1, ...data.map(d => Number(d.value) || 0));
+  const chartH = o.h || 120;
+  const cols = box(card, 'bars', { dir: 'row', gap: 8, main: 'SPACE_BETWEEN', cross: 'MAX', h: chartH, w: 'fill' });
+  for (const d of data) {
+    const col = box(cols, 'bar ' + d.label, { gap: 6, cross: 'CENTER', main: 'MAX', w: o.barW || 'fill', h: chartH });
+    const barH = Math.max(6, Math.round(((Number(d.value) || 0) / maxVal) * (chartH - 24)));
+    box(col, 'bar fill', { w: o.barW || 24, h: barH, r: 6, bg: d.active ? 'accent/primary' : 'accent/soft' });
+    await text(col, d.label, pf + '/Caption', d.active ? 'text/primary' : 'text/secondary', { center: true });
+  }
+  return card;
+};
+// Labelled donut ring gauge with centred value + caption.
+const donutRing = async (parent, pct, o = {}) => {
+  const sz = o.size || 132, pf = o.stylePrefix || 'Mobile';
+  const ratio = Math.max(0, Math.min(1, pct > 1 ? pct / 100 : pct));
+  const wrap = box(parent, o.name || 'Donut chart', { gap: 8, cross: 'CENTER', w: o.w || 'hug' });
+  const stage = figma.createFrame(); stage.name = 'ring'; stage.resize(sz, sz); stage.fills = []; wrap.appendChild(stage);
+  const track = figma.createEllipse(); track.name = 'track'; track.resize(sz, sz); track.fills = [paint('bg/subtle', track)];
+  track.arcData = { startingAngle: 0, endingAngle: Math.PI * 2, innerRadius: o.inner || 0.78 }; stage.appendChild(track);
+  const arc = figma.createEllipse(); arc.name = 'arc'; arc.resize(sz, sz); arc.fills = [paint(o.colour || 'accent/primary', arc)];
+  arc.arcData = { startingAngle: -Math.PI / 2, endingAngle: -Math.PI / 2 + Math.PI * 2 * ratio, innerRadius: o.inner || 0.78 }; stage.appendChild(arc);
+  const lbl = box(wrap, 'ring label', { gap: 2, cross: 'CENTER', w: 'hug' });
+  await text(lbl, o.value || Math.round(ratio * 100) + '%', pf + '/H2', 'text/primary', { center: true });
+  await text(lbl, o.caption || 'Progress', pf + '/Caption', 'text/secondary', { center: true });
+  return wrap;
+};

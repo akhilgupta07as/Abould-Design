@@ -75,4 +75,37 @@ if (CFG.action === 'frames') {
   return { framed: count };
 }
 if (CFG.action === 'layout') { for (const name of CFG.pages) await layout(await page(name)); return 'ok'; }
+if (CFG.action === 'pack') {
+  // Starter 3-page packer: packs Options + Components -> "Design System", Screens + States -> "App Screens", and keeps "Thumbnail".
+  const moveIntoSection = async (srcName, targetPage, secName, yOffset) => {
+    const src = figma.root.children.find(p => p.name === srcName);
+    if (!src || src === targetPage) return 0;
+    await src.loadAsync();
+    if (!src.children.length) { src.remove(); return 0; }
+    const sec = figma.createSection ? figma.createSection() : figma.createFrame();
+    sec.name = secName; targetPage.appendChild(sec);
+    let maxW = 400, maxH = 400;
+    for (const k of [...src.children]) {
+      sec.appendChild(k);
+      maxW = Math.max(maxW, (k.x || 0) + (k.width || 0) + 80);
+      maxH = Math.max(maxH, (k.y || 0) + (k.height || 0) + 80);
+    }
+    if (sec.resizeWithoutConstraints) sec.resizeWithoutConstraints(maxW, maxH); else sec.resize(maxW, maxH);
+    sec.x = 0; sec.y = yOffset;
+    src.remove();
+    return 1;
+  };
+  const ds = await page(CFG.designSystemPage || 'Design System');
+  const app = await page(CFG.screensPage || 'App Screens');
+  await page(CFG.thumbnailPage || 'Thumbnail');
+  let packed = 0;
+  packed += await moveIntoSection('Options', ds, 'Options', 0);
+  packed += await moveIntoSection('Components', ds, 'Components', 2400);
+  let y = 0;
+  for (const name of CFG.screenPages || ['📱 Mobile App', '🖥️ Web App', '🖥️ Admin Panel', '📱 States']) {
+    const moved = await moveIntoSection(name, app, name, y);
+    if (moved) { packed++; y += 3000; }
+  }
+  return { packed, pages: figma.root.children.map(p => p.name) };
+}
 throw new Error('Unknown action');

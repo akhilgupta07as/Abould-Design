@@ -34,7 +34,7 @@ When the client can draw interactive widgets, show the choices as one picker in 
 - One button that sends the chosen style and colour back (`sendPrompt`).
 - Draw the picker screens to match the Figma board (same layout, content, fonts from an allowed CDN) and say they are previews of it. Draw the Figma board too, as the source for building.
 
-Without widgets, send one self-contained HTML file with the same content. A Figma link alone is not enough.
+Without widgets, copy [scripts/picker-template.html](scripts/picker-template.html) and inject `window.PICKER_DATA` with this product's 6 colour themes and 2+ style directions into one self-contained HTML file. A Figma link alone is not enough.
 
 ## Files you keep
 
@@ -88,7 +88,7 @@ Missing answers take sensible defaults, written into the plan.
 
 **10. All screens**, in batches of 8 to 10 by flow. After each batch: audit (zero errors), screenshot every screen, `abould-visual-judge` on the batch (8 screens per judge), fix, update `state.json`.
 
-**11. Freeze, then generate.** In this order, with [scripts/generate.js](scripts/generate.js): states and dialogs from the finished screens (state matrix); the second theme as `<page> — Light` or `— Dark`; device frames on every page; tidy layout. These are outputs: never hand-edit them. To change something, fix the component or source screen and regenerate.
+**11. Freeze, then generate.** In this order, with [scripts/generate.js](scripts/generate.js): states and dialogs from the finished screens (state matrix); the second theme as `<page> — Light` or `— Dark` (skipped in `starter` single-mode); device frames on every page; tidy layout; and when `profile === "starter"`, run `action: 'pack'` to keep the Figma file within 3 pages (`Design System`, `App Screens`, `Thumbnail`). These are outputs: never hand-edit them. To change something, fix the component or source screen and regenerate. (For local browser review before Figma export, render via `node scripts/export-html.js`.)
 
 **12. Audit everything.** [scripts/audit.js](scripts/audit.js) on every design page, with `expectScreens` from the plan. Zero errors. Read every warning and either fix it or note why it is right.
 
@@ -119,7 +119,7 @@ A screen passes only if nothing that blocks is left: one evidenced fail stands, 
 - `handoff.md` lists the HUMAN checks from checks.md that still need a person.
 - Main flows wired as Figma prototype links using [scripts/prototype.js](scripts/prototype.js) (`tabMap`, `wireBack`, `flows`, and `start` frame). Then run `audit.js` once more with `checkLinks:true`: every button leads somewhere.
 - Components page, and a thumbnail set as the file cover (`figma.setFileThumbnailNodeAsync`). Store previews only if asked.
-- `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items.
+- `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items. Also export developer tokens (`tokens.css` and `tailwind.tokens.json`) via `node scripts/export-tokens.js --brand "<hex>" --font "<font>" --out plans/<project>`.
 - Tell the user in a few lines, with screenshots as proof.
 
 ## Rules that always apply
