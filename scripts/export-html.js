@@ -15,8 +15,8 @@ function renderHtmlPreview(spec) {
   const renderBlock = b => {
     if (b.type === 'hero') return `<div class="blk hero"><div class="cap">${esc(b.label || '')}</div><div class="big">${esc(b.value || '')}</div><div class="sub">${esc(b.sub || '')}</div></div>`;
     if (b.type === 'chart') return `<div class="blk card"><div class="row-between"><strong>${esc(b.title || 'Chart')}</strong><span class="sub">${esc(b.period || '')}</span></div><div class="bars">${(b.data || []).map(d => `<div class="bar-col"><div class="bar" style="height:${Math.max(8, Math.min(80, Number(d.value) || 20))}px"></div><span>${esc(d.label)}</span></div>`).join('')}</div></div>`;
-    if (b.type === 'list') return `<div class="blk list">${(b.items || []).map(it => `<div class="row"><div><strong>${esc(it.title)}</strong><div class="sub">${esc(it.sub || '')}</div></div><span>${esc(it.meta || '›')}</span></div>`).join('')}</div>`;
-    if (b.type === 'cta') return `<button class="cta" type="button">${esc(b.label || 'Continue')}</button>`;
+    if (b.type === 'list') return `<div class="blk list">${(b.items || []).map(it => `<div class="row" ${it.to ? `data-to="${esc(it.to)}"` : ''}><div><strong>${esc(it.title)}</strong><div class="sub">${esc(it.sub || '')}</div></div><span>${esc(it.meta || '›')}</span></div>`).join('')}</div>`;
+    if (b.type === 'cta') return `<button class="cta" type="button" ${b.to ? `data-to="${esc(b.to)}"` : ''}>${esc(b.label || 'Continue')}</button>`;
     return `<div class="blk card"><strong>${esc(b.title || '')}</strong><div class="sub">${esc(b.body || '')}</div></div>`;
   };
 
@@ -55,18 +55,58 @@ function renderHtmlPreview(spec) {
   .row-between { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
   .bars { display:flex; gap:8px; align-items:flex-end; height:96px; }
   .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; }
-  .bar { width:100%; background:var(--accent); border-radius:6px; }
+  .bar { width:100%; background:var(--accent); border-radius:6px; transform-origin:bottom; animation:barGrow .45s cubic-bezier(.22,1,.36,1) both; }
   .list { display:flex; flex-direction:column; gap:8px; }
-  .row { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
-  .cta { margin-top:auto; width:100%; padding:13px; border:none; border-radius:12px; background:var(--accent); color:var(--on); font-weight:700; font-size:14px; }
+  .row { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; font-size:13px; transition:transform .16s ease,border-color .16s ease; }
+  .row[data-to], .cta { cursor:pointer; }
+  .row[data-to]:hover { transform:translateY(-1px); border-color:var(--accent); }
+  .cta { margin-top:auto; width:100%; padding:13px; border:none; border-radius:12px; background:var(--accent); color:var(--on); font-weight:700; font-size:14px; transition:transform .14s ease,opacity .14s ease; }
+  .cta:active, .row[data-to]:active { transform:scale(.97); }
+  .device.proto-hide { display:none; }
+  .device.proto-show { animation:fadeUp .26s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes barGrow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
 </style>
 </head>
 <body>
   <div class="toolbar">
     <strong>${esc(spec.product || 'Abould Design')} — Local Preview (${screens.length} screens)</strong>
-    <button onclick="document.documentElement.toggleAttribute('data-theme') || document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;cursor:pointer;">Toggle Dark/Light</button>
+    <div style="display:flex;gap:8px;">
+      <button id="protoBtn" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;cursor:pointer;">Interactive Prototype</button>
+      <button id="backBtn" style="display:none;padding:8px 14px;border-radius:8px;border:1px solid #ccc;cursor:pointer;">← Back</button>
+      <button onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;cursor:pointer;">Toggle Dark/Light</button>
+    </div>
   </div>
-  <div class="grid">${cards}</div>
+  <div class="grid" id="grid">${cards}</div>
+  <script>
+    (function () {
+      const devices = [...document.querySelectorAll('.device')];
+      let proto = false, stack = [];
+      const showOnly = name => {
+        devices.forEach(d => {
+          const on = d.dataset.screen === name;
+          d.classList.toggle('proto-hide', !on);
+          d.classList.toggle('proto-show', on);
+        });
+      };
+      document.getElementById('protoBtn').onclick = () => {
+        proto = !proto;
+        document.getElementById('protoBtn').textContent = proto ? 'Grid View' : 'Interactive Prototype';
+        document.getElementById('backBtn').style.display = proto ? 'inline-block' : 'none';
+        if (proto && devices.length) { stack = [devices[0].dataset.screen]; showOnly(stack[0]); }
+        else devices.forEach(d => d.classList.remove('proto-hide', 'proto-show'));
+      };
+      document.getElementById('backBtn').onclick = () => {
+        if (stack.length > 1) { stack.pop(); showOnly(stack[stack.length - 1]); }
+      };
+      document.getElementById('grid').addEventListener('click', e => {
+        const el = e.target.closest('[data-to]');
+        if (!el || !proto) return;
+        const target = el.getAttribute('data-to');
+        if (devices.some(d => d.dataset.screen === target)) { stack.push(target); showOnly(target); }
+      });
+    })();
+  </script>
 </body>
 </html>`;
 }

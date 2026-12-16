@@ -214,12 +214,13 @@ async function main() {
         start: '1. Home',
         tabMap: { Home: '1. Home' },
         wireBack: true,
-        flows: [{ from: '1. Home', trigger: 'Open Detail', to: '2. Detail' }]
+        flows: [{ from: '1. Home', trigger: 'Open Detail', to: '2. Detail' }],
+        microAnimations: [{ kind: 'delay', from: '1. Home', to: '2. Detail', delayMs: 900 }]
       }, ['lib.js', 'prototype.js']),
       { figma, CFG: {} }
     );
     assert.strictEqual(protoRes.startScreen, '1. Home');
-    assert.strictEqual(protoRes.wired, 3);
+    assert.strictEqual(protoRes.wired, 4);
     assert.strictEqual(protoRes.missing.length, 0);
 
     const auditProto = await vm.runInNewContext(
@@ -252,9 +253,10 @@ async function main() {
       assert.ok(fs.readFileSync(tokOut.twPath, 'utf8').includes('DM Sans'));
       const html = renderHtmlPreview({
         product: 'Demo', theme: { brand: '#014D40', font: 'DM Sans' },
-        screens: [{ name: 'Home', blocks: [{ type: 'hero', label: 'Today', value: '86%' }, { type: 'cta', label: 'Start' }] }]
+        screens: [{ name: 'Home', blocks: [{ type: 'hero', label: 'Today', value: '86%' }, { type: 'cta', label: 'Start', to: 'Detail' }] }]
       });
       assert.ok(html.includes('Demo — Local Preview'));
+      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype'));
       assert.ok(read('picker-template.html').includes('window.PICKER_DATA'));
       console.log('PASS: export-tokens.js, export-html.js, and picker-template.html');
     } finally {

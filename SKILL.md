@@ -117,7 +117,7 @@ A screen passes only if nothing that blocks is left: one evidenced fail stands, 
 - Every planned screen and state exists, in light and dark, in device frames.
 - Audit: zero errors. Defect, visual (DESIGN 3.7 or more, and DEFECTS) and UX results all PASS, two rounds in a row.
 - `handoff.md` lists the HUMAN checks from checks.md that still need a person.
-- Main flows wired as Figma prototype links using [scripts/prototype.js](scripts/prototype.js) (`tabMap`, `wireBack`, `flows`, and `start` frame). Then run `audit.js` once more with `checkLinks:true`: every button leads somewhere.
+- Main flows, interactive components (`Toggle`, `Checkbox`, `Radio`, `Chip` `CHANGE_TO` transitions), and in-screen `microAnimations` (timed splash/loading `AFTER_DELAY`, dialog/sheet `OPEN_OVERLAY`) wired using [scripts/prototype.js](scripts/prototype.js) (`tabMap`, `wireBack`, `flows`, and `start` frame). Then run `audit.js` once more with `checkLinks:true`: every button leads somewhere.
 - Components page, and a thumbnail set as the file cover (`figma.setFileThumbnailNodeAsync`). Store previews only if asked.
 - `handoff.md`: file link, judge verdicts and scores, screen count against the plan, choices made, assumptions to confirm, image and font sources, what was not tested (real users, developer build), open items. Also export developer tokens (`tokens.css` and `tailwind.tokens.json`) via `node scripts/export-tokens.js --brand "<hex>" --font "<font>" --out plans/<project>`.
 - Tell the user in a few lines, with screenshots as proof.
