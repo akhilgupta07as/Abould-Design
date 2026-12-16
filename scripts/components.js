@@ -534,4 +534,72 @@ if (!exists('Quick action grid')) {
   }
   place(c);
 }
+if (!exists('Select field')) {
+  const c = comp('Select field', { gap: 8, w: 342 });
+  prop(c, 'Label', await named(c, 'label', 'Category', 'Mobile/Label', 'text/primary', { fill: true }));
+  const f = box(c, 'field', { dir: 'row', h: 48, px: 16, r: R.md, cross: 'CENTER', main: 'SPACE_BETWEEN', bg: 'bg/card', line: true, w: 'fill' });
+  prop(c, 'Value', await named(f, 'value', 'Select an option', 'Mobile/Body', 'text/primary'));
+  const ch = await icon(f, 'chevron', 'text/secondary', 18); ch.rotation = -90;
+  place(c);
+}
+if (!exists('Text area')) {
+  const out = [];
+  for (const state of ['Default', 'Error']) {
+    const c = comp('State=' + state, { gap: 8, w: 342 });
+    await named(c, 'label', 'Notes', 'Mobile/Label', 'text/primary', { fill: true });
+    const f = box(c, 'field', { p: 14, h: 112, r: R.md, bg: 'bg/card', line: true, w: 'fill' });
+    if (state === 'Error') f.strokes = [paint('status/error', f)];
+    await named(f, 'value', 'Add details here...', 'Mobile/Body S', 'text/secondary', { fill: true });
+    if (state === 'Error') await named(c, 'help', 'Please enter at least 10 characters', 'Mobile/Caption', 'status/error', { fill: true });
+    out.push(c);
+  }
+  const s = set('Text area', out, { Label: 'label', Value: 'value' });
+  const k = s.addComponentProperty('Help', 'TEXT', 'Please enter at least 10 characters');
+  s.children[1].findOne(n => n.name === 'help').componentPropertyReferences = { characters: k };
+}
+if (!exists('Progress tracker')) {
+  const c = comp('Progress tracker', { gap: 10, p: 16, r: R.lg, bg: 'bg/card', line: true, w: 342 });
+  const row = box(c, 'head', { dir: 'row', main: 'SPACE_BETWEEN', cross: 'CENTER', w: 'fill' });
+  prop(c, 'Title', await named(row, 'title', 'Profile setup', 'Mobile/Title', 'text/primary'));
+  prop(c, 'Value', await named(row, 'value', '75%', 'Mobile/Label', 'accent/text'));
+  progressBar(c, 75, { width: 310, h: 8 }); place(c);
+}
+if (!exists('Breadcrumb bar')) {
+  const c = comp('Breadcrumb bar', { dir: 'row', gap: 6, cross: 'CENTER', w: 'hug' });
+  await icon(c, 'back', 'text/secondary', 16);
+  prop(c, 'Parent', await named(c, 'parent', 'Orders', 'Web/Label', 'text/secondary'));
+  await icon(c, 'chevron', 'text/tertiary', 14);
+  prop(c, 'Current', await named(c, 'current', 'Order #1042', 'Web/Label', 'text/primary'));
+  place(c);
+}
+if (!exists('Filter bar')) {
+  const c = comp('Filter bar', { dir: 'row', gap: 8, cross: 'CENTER', w: 342 });
+  const btn = box(c, 'filter btn', { w: 36, h: 36, r: 999, bg: 'bg/card', line: true, main: 'CENTER', cross: 'CENTER' });
+  await icon(btn, 'filter', 'text/primary', 16);
+  await use(c, 'Chip', { State: 'Selected' }, { Label: 'All' });
+  await use(c, 'Chip', { State: 'Default' }, { Label: 'Active' });
+  await use(c, 'Chip', { State: 'Default' }, { Label: 'Saved' });
+  place(c);
+}
+if (!exists('Metric tile')) {
+  const c = comp('Metric tile', { gap: 4, p: 14, r: R.lg, bg: 'bg/card', line: true, w: 165 });
+  prop(c, 'Label', await named(c, 'label', 'Streak', 'Mobile/Caption', 'text/secondary', { fill: true }));
+  prop(c, 'Value', await named(c, 'value', '14 days', 'Mobile/H2', 'text/primary', { fill: true }));
+  prop(c, 'Delta', await named(c, 'delta', '+3 vs last wk', 'Mobile/Caption', 'status/success', { fill: true }));
+  place(c);
+}
+if (!exists('Empty card')) {
+  const c = comp('Empty card', { gap: 8, p: 20, r: R.lg, bg: 'bg/card', line: true, cross: 'CENTER', main: 'CENTER', w: 342 });
+  await icon(c, 'info', 'accent/text', 24);
+  prop(c, 'Title', await named(c, 'title', 'No items yet', 'Mobile/Title', 'text/primary', { fill: true, center: true }));
+  prop(c, 'Body', await named(c, 'body', 'Items you add will show up here.', 'Mobile/Body S', 'text/secondary', { fill: true, center: true }));
+  place(c);
+}
+if (!exists('Confirmation bar')) {
+  const c = comp('Confirmation bar', { dir: 'row', gap: 12, p: 16, px: 24, bg: 'bg/card', line: true, w: 390 });
+  const b1 = await use(c, 'Button', { Variant: 'Outline' }, { Label: 'Cancel' });
+  b1.layoutSizingHorizontal = 'FILL';
+  const b2 = await use(c, 'Button', { Variant: 'Primary' }, { Label: 'Confirm' });
+  b2.layoutSizingHorizontal = 'FILL'; place(c);
+}
 return { made, components: lib.children.filter(n => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET').map(n => n.name).filter(n => !n.startsWith('Icon/')) };
