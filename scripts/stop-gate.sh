@@ -40,6 +40,8 @@ if float((j.get("visual") or {}).get("average", 0) or 0) < cfg["minVisual"]: mis
 if st.get("openFindings"): missing.append("%d open findings: %s" % (len(st["openFindings"]), "; ".join(map(str, st["openFindings"]))[:300]))
 if st.get("target") == "canva":
     if not st.get("canvaDesignUrl"): missing.append("no Canva design URL in state.json (record canvaDesignUrl)")
+elif st.get("target") == "html":
+    if not os.path.exists(os.path.join(folder, "preview.html")): missing.append("preview.html is not generated")
 elif cfg["requirePrototype"] and not st.get("prototypeUrl"):
     missing.append("no prototype URL in state.json (wire links, then record prototypeUrl)")
 if not os.path.exists(os.path.join(folder, "handoff.md")): missing.append("handoff.md is not written")

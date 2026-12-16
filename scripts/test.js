@@ -269,10 +269,15 @@ async function main() {
       assert.ok(fs.readFileSync(tokOut.dartPath, 'utf8').includes('class AppColorsLight'));
       const html = renderHtmlPreview({
         product: 'Demo', theme: { brand: '#014D40', font: 'DM Sans' },
-        screens: [{ name: 'Home', blocks: [{ type: 'hero', label: 'Today', value: '86%' }, { type: 'cta', label: 'Start', to: 'Detail' }] }]
+        tabs: [{ label: 'Home', to: 'Home' }, { label: 'Chat', to: 'Chat' }],
+        screens: [
+          { name: 'Splash', hideHeader: true, autoTo: 'Home', delayMs: 1500, blocks: [{ type: 'hero', label: 'Welcome', value: 'Demo' }] },
+          { name: 'Home', blocks: [{ type: 'stats', items: [{ label: 'Sessions', value: '3' }] }, { type: 'otp' }, { type: 'toggle', label: 'Reminders', on: true }, { type: 'cta', label: 'Start', to: 'Chat' }] },
+          { name: 'Chat', blocks: [{ type: 'chat', messages: [{ sender: 'bot', text: 'Hi!' }, { sender: 'user', text: 'Hello' }] }] }
+        ]
       });
-      assert.ok(html.includes('Demo — Local Preview'));
-      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype') && html.includes('Tokens:'));
+      assert.ok(html.includes('Demo — Interactive Prototype'));
+      assert.ok(html.includes('@keyframes fadeUp') && html.includes('Interactive Prototype') && html.includes('Tokens:') && html.includes('otpNext') && html.includes('data-autoto="Home"'));
       assert.ok(read('picker-template.html').includes('window.PICKER_DATA'));
 
       const specFile = path.join(tmpOut, 'screens.json');
@@ -440,6 +445,17 @@ async function main() {
       step: 14, target: 'canva', profile: 'fast', auditErrors: 0, canvaDesignUrl: 'https://www.canva.com/design/DAG123/edit',
       judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.5 }, ux: { passStreak: 1 } }
     }));
+    g = checkState(stateFile, false);
+    assert.strictEqual(g.output, null);
+
+    // target: "html" requires preview.html instead of prototypeUrl
+    fs.writeFileSync(stateFile, JSON.stringify({
+      step: 14, target: 'html', profile: 'fast', auditErrors: 0,
+      judges: { defect: { passStreak: 1 }, visual: { passStreak: 1, average: 3.5 }, ux: { passStreak: 1 } }
+    }));
+    g = checkState(stateFile, false);
+    assert.ok(g.output && JSON.parse(g.output).reason.includes('preview.html'));
+    fs.writeFileSync(path.join(tmp, 'preview.html'), '<html></html>');
     g = checkState(stateFile, false);
     assert.strictEqual(g.output, null);
 

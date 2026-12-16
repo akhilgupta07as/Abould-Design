@@ -71,6 +71,8 @@ function checkState(statePath, writeBack = true) {
   }
   if (st.target === 'canva') {
     if (!st.canvaDesignUrl) missing.push('no Canva design URL in state.json (record canvaDesignUrl)');
+  } else if (st.target === 'html') {
+    if (!fs.existsSync(path.join(folder, 'preview.html'))) missing.push('preview.html is not generated');
   } else if (cfg.requirePrototype && !st.prototypeUrl) {
     missing.push('no prototype URL in state.json (wire links, then record prototypeUrl)');
   }
