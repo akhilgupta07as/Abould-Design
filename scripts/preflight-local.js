@@ -40,9 +40,15 @@ if (require.main === module) {
     console.error('Usage: node scripts/preflight-local.js --in screens.json --out plans/<project>');
     process.exit(1);
   }
-  const res = runLocalPreflight(inPath, outDir);
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+  try {
+    if (!fs.existsSync(inPath)) throw new Error('Spec file not found: ' + inPath);
+    const res = runLocalPreflight(inPath, outDir);
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 1);
+  } catch (err) {
+    console.error('Error:', err.message);
+    process.exit(1);
+  }
 }
 
 module.exports = { runLocalPreflight };

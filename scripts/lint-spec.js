@@ -79,10 +79,16 @@ if (require.main === module) {
     console.error('Usage: node scripts/lint-spec.js --in screens.json');
     process.exit(1);
   }
-  const spec = JSON.parse(fs.readFileSync(args[i + 1], 'utf8'));
-  const res = lintSpec(spec);
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.pass ? 0 : 1);
+  try {
+    if (!fs.existsSync(args[i + 1])) throw new Error('Spec file not found: ' + args[i + 1]);
+    const spec = JSON.parse(fs.readFileSync(args[i + 1], 'utf8'));
+    const res = lintSpec(spec);
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.pass ? 0 : 1);
+  } catch (err) {
+    console.error('Error:', err.message);
+    process.exit(1);
+  }
 }
 
 module.exports = { lintSpec };

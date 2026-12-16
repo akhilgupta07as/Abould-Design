@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const { checkState } = require('./stop-gate.js');
-const { exportTokenFiles } = require('./export-tokens.js');
+const { exportTokenFiles, buildTokens } = require('./export-tokens.js');
 const { renderHtmlPreview } = require('./export-html.js');
 const { lintSpec } = require('./lint-spec.js');
 const { runLocalPreflight } = require('./preflight-local.js');
@@ -441,7 +441,9 @@ async function main() {
       ),
       /identical numbers/
     );
-    console.log('PASS: negative & edge-case guards (hex, CFG, admin table)');
+    assert.throws(() => buildTokens({ brand: 'bad-hex' }), /Invalid hex colour/);
+    assert.ok(buildTokens({ brand: '#043' }).light['accent/primary'] === '#043');
+    console.log('PASS: negative & edge-case guards (hex, CFG, export-tokens, admin table)');
   }
 
   console.log('\nALL TESTS PASSED');

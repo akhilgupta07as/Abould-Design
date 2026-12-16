@@ -98,11 +98,17 @@ if (require.main === module) {
     console.error('Usage: node scripts/export-handoff.js --in screens.json [--state state.json] --out handoff-dev.md');
     process.exit(1);
   }
-  const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
-  const state = statePath && fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : {};
-  fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
-  fs.writeFileSync(outPath, generateDevHandoff(spec, state));
-  console.log('Wrote:', outPath);
+  try {
+    if (!fs.existsSync(inPath)) throw new Error('Spec file not found: ' + inPath);
+    const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
+    const state = statePath && fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : {};
+    fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
+    fs.writeFileSync(outPath, generateDevHandoff(spec, state));
+    console.log('Wrote:', outPath);
+  } catch (err) {
+    console.error('Error:', err.message);
+    process.exit(1);
+  }
 }
 
 module.exports = { generateDevHandoff, toSlug };

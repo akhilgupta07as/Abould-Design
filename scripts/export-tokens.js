@@ -6,7 +6,10 @@ const fs = require('fs');
 const path = require('path');
 
 const hex = h => {
-  const n = parseInt(h.replace('#', ''), 16);
+  const s = String(h || '').trim().replace(/^#/, '');
+  const full = /^[0-9a-f]{3}$/i.test(s) ? s.split('').map(c => c + c).join('') : s;
+  if (!/^[0-9a-f]{6}$/i.test(full)) throw new Error('Invalid hex colour: ' + h);
+  const n = parseInt(full, 16);
   return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 };
 };
 const lum = c => {
@@ -99,10 +102,17 @@ function exportTokenFiles(cfg, outDir) {
 if (require.main === module) {
   const args = process.argv.slice(2);
   const get = flag => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : null; };
-  const cfg = get('--config') ? JSON.parse(fs.readFileSync(get('--config'), 'utf8')) : { brand: get('--brand') || '#014D40', font: get('--font') || 'Inter' };
-  const out = get('--out') || '.';
-  const res = exportTokenFiles(cfg, out);
-  console.log('Wrote:', res.cssPath, 'and', res.twPath);
+  try {
+    const cfgPath = get('--config');
+    if (cfgPath && !fs.existsSync(cfgPath)) throw new Error('Config file not found: ' + cfgPath);
+    const cfg = cfgPath ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : { brand: get('--brand') || '#014D40', font: get('--font') || 'Inter' };
+    const out = get('--out') || '.';
+    const res = exportTokenFiles(cfg, out);
+    console.log('Wrote:', res.cssPath, 'and', res.twPath);
+  } catch (err) {
+    console.error('Error:', err.message);
+    process.exit(1);
+  }
 }
 
 module.exports = { buildTokens, exportTokenFiles };

@@ -132,10 +132,16 @@ if (require.main === module) {
   const inPath = get('--in');
   const outPath = get('--out') || 'preview.html';
   if (!inPath) { console.error('Usage: node scripts/export-html.js --in screens.json --out preview.html'); process.exit(1); }
-  const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
-  fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
-  fs.writeFileSync(outPath, renderHtmlPreview(spec));
-  console.log('Wrote:', outPath);
+  try {
+    if (!fs.existsSync(inPath)) throw new Error('Spec file not found: ' + inPath);
+    const spec = JSON.parse(fs.readFileSync(inPath, 'utf8'));
+    fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
+    fs.writeFileSync(outPath, renderHtmlPreview(spec));
+    console.log('Wrote:', outPath);
+  } catch (err) {
+    console.error('Error:', err.message);
+    process.exit(1);
+  }
 }
 
 module.exports = { renderHtmlPreview };
