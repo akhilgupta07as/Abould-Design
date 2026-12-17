@@ -288,6 +288,12 @@ async function main() {
       }));
       const pre = runLocalPreflight(specFile, tmpOut);
       assert.strictEqual(pre.ok, true);
+      assert.ok(pre.bundleDir && fs.existsSync(path.join(pre.bundleDir, 'index.html')));
+      assert.ok(fs.existsSync(path.join(pre.bundleDir, 'manifest.json')));
+      assert.ok(fs.existsSync(path.join(pre.bundleDir, 'tokens', 'tokens.css')));
+      assert.ok(fs.existsSync(path.join(pre.bundleDir, 'code', 'components.tsx')));
+      assert.ok(fs.existsSync(path.join(pre.bundleDir, 'svg', '01-home.svg')));
+      assert.ok(fs.existsSync(path.join(pre.bundleDir, 'components-svg', 'button-primary.svg')));
       assert.ok(pre.files.length >= 50, 'Expected >= 50 exported files, got ' + pre.files.length);
       assert.ok(fs.readFileSync(path.join(tmpOut, 'components.tsx'), 'utf8').includes('export function Button'));
       assert.ok(fs.readFileSync(path.join(tmpOut, 'widgets.dart'), 'utf8').includes('class PrimaryButton'));
